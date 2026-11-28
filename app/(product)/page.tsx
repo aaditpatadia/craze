@@ -1,16 +1,14 @@
 import Link from "next/link";
-import { HeroModel } from "@/components/home/HeroModel";
+import { HeroAssembly } from "@/components/home/HeroAssembly";
 import { LinkButton } from "@/components/ui/Button";
 import { TierGlyph } from "@/components/ui/Icon";
 import { Container, SectionHeading } from "@/components/ui/Layout";
-import { SampleDataTag } from "@/components/ui/Chips";
 import { SITE } from "@/lib/config";
-import { getCatalog, getLiveCategories, getManifest, getUpcomingCategories } from "@/lib/content";
+import { getCatalog, getLiveCategories, getUpcomingCategories } from "@/lib/content";
 import { SECTOR_LABEL, TIER_LABEL } from "@/lib/format";
 import { CategoryArt } from "@/components/catalog/CategoryArt";
 import { BatchTesting } from "@/components/catalog/BatchTesting";
 
-const HERO_PRODUCT = "tm-mot-2807-1300";
 
 const tiers = [
   {
@@ -60,8 +58,6 @@ export default function HomePage() {
   const catalog = getCatalog();
   const live = getLiveCategories();
   const upcoming = getUpcomingCategories();
-  const hero = catalog.find((p) => p.id === HERO_PRODUCT);
-  const manifest = getManifest(HERO_PRODUCT);
   const sectors = [...new Set(live.map((c) => c.sector))];
 
   return (
@@ -90,15 +86,7 @@ export default function HomePage() {
             </p>
           </div>
           <div className="lg:col-span-7">
-            <HeroModel manifest={manifest ?? null} />
-            {hero ? (
-              <p className="mt-3 flex flex-wrap items-center justify-center gap-2 text-center text-sm text-fg-subtle">
-                <Link href={`/parts/${hero.id}`} className="text-fg-muted underline-offset-4 hover:text-fg hover:underline">
-                  {hero.name}
-                </Link>
-                <SampleDataTag show={hero.placeholder} />
-              </p>
-            ) : null}
+            <HeroAssembly />
           </div>
         </Container>
       </section>
