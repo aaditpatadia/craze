@@ -18,3 +18,7 @@ public/draco
 
 # Private keys, never committed
 /.secrets
+
+# Research notes and reports (not part of the site)
+/research_notes
+/reports
