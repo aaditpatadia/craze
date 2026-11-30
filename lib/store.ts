@@ -9,17 +9,17 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { del, get, list, put } from "@vercel/blob";
+import { blobOn, blobToken } from "./blob";
 
 type Access = "private" | "public";
 let access: Access | null = null;
 
-const blobOn = () => !!process.env.BLOB_READ_WRITE_TOKEN;
 const localDir = join(process.cwd(), ".data", "store");
 
 const SAFE = /^[a-z]+\/[A-Za-z0-9._-]{1,120}\.json$/;
 
 async function putBlob(path: string, body: string) {
-  const opts = { contentType: "application/json", allowOverwrite: true, cacheControlMaxAge: 60 } as const;
+  const opts = { contentType: "application/json", allowOverwrite: true, cacheControlMaxAge: 60, token: blobToken() } as const;
   if (access !== "public") {
     try {
       await put(path, body, { ...opts, access: "private", addRandomSuffix: false });
@@ -35,9 +35,9 @@ async function putBlob(path: string, body: string) {
   // Remove the older copies, so a record exists once and storage does not grow with every edit.
   try {
     const stem = path.slice(0, -5);
-    const { blobs } = await list({ prefix: stem, limit: 100 });
+    const { blobs } = await list({ prefix: stem, limit: 100, token: blobToken() });
     const old = blobs.filter((b) => b.pathname !== pathname && isCopy(stem, b.pathname));
-    if (old.length) await del(old.map((b) => b.url));
+    if (old.length) await del(old.map((b) => b.url), { token: blobToken() });
   } catch (e) {
     console.error("[store] could not prune old copies", e);
   }
@@ -61,9 +61,9 @@ export async function deleteRecord(path: string): Promise<void> {
   if (!SAFE.test(path)) throw new Error("Bad record path.");
   if (blobOn()) {
     const stem = path.slice(0, -5);
-    const { blobs } = await list({ prefix: stem, limit: 100 });
+    const { blobs } = await list({ prefix: stem, limit: 100, token: blobToken() });
     const mine = blobs.filter((b) => isCopy(stem, b.pathname));
-    if (mine.length) await del(mine.map((b) => b.url));
+    if (mine.length) await del(mine.map((b) => b.url), { token: blobToken() });
     return;
   }
   const { rm } = await import("node:fs/promises");
@@ -73,7 +73,7 @@ export async function deleteRecord(path: string): Promise<void> {
 async function readBlob(pathname: string, url: string): Promise<unknown> {
   for (const a of (access ? [access] : ["private", "public"]) as Access[]) {
     try {
-      const r = await get(a === "public" ? url : pathname, { access: a, useCache: false });
+      const r = await get(a === "public" ? url : pathname, { access: a, useCache: false, token: blobToken() });
       if (r && r.statusCode === 200 && r.stream) {
         access = a;
         return JSON.parse(await new Response(r.stream).text());
@@ -90,7 +90,7 @@ export async function listRecords<T>(prefix: string, limit = 500): Promise<T[]> 
   if (!/^[a-z]+\/$/.test(prefix)) throw new Error("Bad prefix.");
   if (blobOn()) {
     try {
-      const { blobs } = await list({ prefix, limit });
+      const { blobs } = await list({ prefix, limit, token: blobToken() });
       // With random suffixes a record can exist more than once; keep the newest copy of each.
       const newest = new Map<string, (typeof blobs)[number]>();
       for (const b of blobs) {

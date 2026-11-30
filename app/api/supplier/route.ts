@@ -56,7 +56,8 @@ export async function POST(req: Request) {
       categories: categories.map((id) => getCategory(id)?.name ?? id).join(", "),
       certifications: certifications.join(", "),
       consent: agreed("supplier terms and privacy policy"),
-      certificateFiles: certificateFiles.map((f) => `${f.name}: ${f.url}`).join("\n"),
+      // A link through our own file route: it opens only for signed-in team members.
+      certificateFiles: certificateFiles.map((f) => `${f.name}: ${SITE.url}/api/files?u=${encodeURIComponent(f.url)}`).join("\n"),
     };
     const reference = makeReference("TMA");
     await storeSubmission({ kind: "supplier", data, reference });

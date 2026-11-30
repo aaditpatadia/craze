@@ -5,6 +5,7 @@ import { SupplierForm, SupplierFormStatic } from "@/components/forms/SupplierFor
 import { LinkButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Container, PageHeader, SectionHeading } from "@/components/ui/Layout";
+import { blobOn } from "@/lib/blob";
 import { getCatalog, getCategories, getLiveCategories } from "@/lib/content";
 import { SECTOR_LABEL } from "@/lib/format";
 
@@ -35,7 +36,7 @@ export default function SupplierJoinPage() {
   const catalog = getCatalog();
   const formCategories = getCategories().map((c) => ({ id: c.id, name: c.name, sector: c.sector, live: c.status === "live" }));
   // Certificate uploads switch on when a Vercel Blob store is connected to the project.
-  const uploads = !!process.env.BLOB_READ_WRITE_TOKEN;
+  const uploads = blobOn();
   const sectors = [...new Set(categories.map((c) => c.sector))];
 
   return (

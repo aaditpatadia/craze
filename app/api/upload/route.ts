@@ -1,4 +1,5 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
+import { blobToken } from "@/lib/blob";
 import { NextResponse } from "next/server";
 import { supplierFrom, teamFrom } from "@/lib/auth";
 import { CERT_FILE } from "@/lib/forms";
@@ -19,7 +20,7 @@ const COMPLAINT_FILE = { types: ["application/pdf", "image/jpeg", "image/png", "
  * Every file gets a random suffix, so its address cannot be guessed, and nothing links to it.
  */
 export async function POST(request: Request) {
-  if (!process.env.BLOB_READ_WRITE_TOKEN) {
+  if (!blobToken()) {
     return NextResponse.json({ error: "Uploads are not set up yet. Paste a link to your files instead." }, { status: 503 });
   }
   if (rateLimited(`upload:${clientIp(request)}`, 40)) {
@@ -36,6 +37,7 @@ export async function POST(request: Request) {
     const result = await handleUpload({
       body,
       request,
+      token: blobToken(),
       onBeforeGenerateToken: async (pathname) => {
         const token = (types: readonly string[], maxBytes: number) => ({
           allowedContentTypes: [...types],

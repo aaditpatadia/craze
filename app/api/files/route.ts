@@ -1,4 +1,5 @@
 import { get } from "@vercel/blob";
+import { blobToken } from "@/lib/blob";
 import { NextResponse } from "next/server";
 import { supplierFrom, teamFrom } from "@/lib/auth";
 
@@ -24,7 +25,7 @@ export async function GET(req: Request) {
 
   const access = m[1]!.toLowerCase() as "public" | "private";
   try {
-    const r = await get(u, { access, useCache: true });
+    const r = await get(u, { access, useCache: true, token: blobToken() });
     if (!r || r.statusCode !== 200 || !r.stream) return new NextResponse("Not found", { status: 404 });
     const name = decodeURIComponent(rest.split("/").pop() ?? "file").replace(/[^\w.-]/g, "_");
     const download = new URL(req.url).searchParams.get("download") === "1";

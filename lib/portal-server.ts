@@ -4,6 +4,7 @@ import { makeReference } from "./codes";
 import sampleSuppliers from "@/content/suppliers.json";
 import { VAULT_FILE, checklist, type PortalFile, type PortalSubmission, type SupplierAccount } from "./portal";
 import { text } from "./security";
+import { blobToken } from "./blob";
 import { deleteRecord, listRecords, saveRecord, secretId } from "./store";
 
 export const ID_RE = /^[a-f0-9]{16}$/;
@@ -105,10 +106,10 @@ const VAULT_URL = /^https:\/\/[a-z0-9-]+\.(public|private)\.blob\.vercel-storage
 /** Erases uploaded portal files. Only vault files are ever touched. A failure is logged, never thrown. */
 export async function eraseFiles(urls: string[]): Promise<void> {
   const mine = urls.filter((u) => VAULT_URL.test(u));
-  if (!mine.length || !process.env.BLOB_READ_WRITE_TOKEN) return;
+  if (!mine.length || !blobToken()) return;
   try {
     const { del } = await import("@vercel/blob");
-    await del(mine);
+    await del(mine, { token: blobToken() });
   } catch (e) {
     console.error("[portal] could not erase files", e);
   }
@@ -116,13 +117,13 @@ export async function eraseFiles(urls: string[]): Promise<void> {
 
 /** Erases every file a supplier ever uploaded, including ones never attached to a submission. */
 export async function eraseVault(sid: string): Promise<void> {
-  if (!ID_RE.test(sid) || !process.env.BLOB_READ_WRITE_TOKEN) return;
+  if (!ID_RE.test(sid) || !blobToken()) return;
   try {
     const { del, list } = await import("@vercel/blob");
     let cursor: string | undefined;
     do {
-      const page = await list({ prefix: `vault/${sid}/`, limit: 1000, cursor });
-      if (page.blobs.length) await del(page.blobs.map((b) => b.url));
+      const page = await list({ prefix: `vault/${sid}/`, limit: 1000, cursor, token: blobToken() });
+      if (page.blobs.length) await del(page.blobs.map((b) => b.url), { token: blobToken() });
       cursor = page.hasMore ? page.cursor : undefined;
     } while (cursor);
   } catch (e) {

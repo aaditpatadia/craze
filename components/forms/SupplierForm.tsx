@@ -133,7 +133,7 @@ function SupplierFormInner({ categories, uploads, initialParts }: Props & { init
       setPending((p) => [...p, { key, name: file.name, state: "uploading" }]);
       try {
         const safe = file.name.replace(/[^\w.-]+/g, "-").slice(-80);
-        const blob = await upload(`certificates/${safe}`, file, { access: "public", handleUploadUrl: "/api/upload", contentType: file.type });
+        const blob = await upload(`certificates/${safe}`, file, { access: (process.env.NEXT_PUBLIC_BLOB_ACCESS === "private" ? "private" : "public") as "public", handleUploadUrl: "/api/upload", contentType: file.type });
         setPending((p) => p.filter((x) => x.key !== key));
         setTouched((t) => ({ ...t, certificateFiles: true }));
         setValues((prev) => {
