@@ -8,13 +8,13 @@ import type { PortalFile } from "@/lib/portal";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { Uploader } from "@/components/portal/Uploader";
-import { Field, Honeypot, inputClass } from "./Field";
+import { CONSENT, ConsentBox, Field, Honeypot, inputClass } from "./Field";
 
 const FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "video/mp4", "video/quicktime"];
 
-type V = { company: string; name: string; email: string; phone: string; codes: string; orderRef: string; batch: string; affected: string; issue: string; severity: string; description: string; website: string };
-const blank: V = { company: "", name: "", email: "", phone: "", codes: "", orderRef: "", batch: "", affected: "", issue: "", severity: "", description: "", website: "" };
-const ORDER: (keyof V)[] = ["codes", "issue", "severity", "description", "company", "name", "email"];
+type V = { company: string; name: string; email: string; phone: string; codes: string; orderRef: string; batch: string; affected: string; issue: string; severity: string; description: string; website: string; consent: boolean };
+const blank: V = { company: "", name: "", email: "", phone: "", codes: "", orderRef: "", batch: "", affected: "", issue: "", severity: "", description: "", website: "", consent: false };
+const ORDER: (keyof V)[] = ["codes", "issue", "severity", "description", "company", "name", "email", "consent"];
 
 export function ComplaintForm({ initialCode = "", initialOrder = "" }: { initialCode?: string; initialOrder?: string }) {
   const ids = useId();
@@ -32,7 +32,7 @@ export function ComplaintForm({ initialCode = "", initialOrder = "" }: { initial
   const bind = (k: keyof V) => ({
     id: id(k),
     name: k,
-    value: v[k],
+    value: String(v[k]),
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => setV((s) => ({ ...s, [k]: e.target.value })),
     "aria-invalid": !!errors[k] || undefined,
     "aria-describedby": errors[k] ? `${id(k)}-error` : undefined,
@@ -153,12 +153,18 @@ export function ComplaintForm({ initialCode = "", initialOrder = "" }: { initial
       </fieldset>
 
       <p className="text-sm text-fg-subtle">
-        We use these details only to handle this complaint, as set out in our{" "}
-        <Link href="/legal/privacy" className="text-accent hover:underline">
-          privacy notice
-        </Link>
-        . The maker sees the complaint by its TMC number, never your name or company.
+        We use these details only to handle this complaint. The maker sees the complaint by its TMC number, never your name or company.
       </p>
+      <ConsentBox
+        id={id("consent")}
+        checked={v.consent}
+        onChange={(c) => {
+          setV((s) => ({ ...s, consent: c }));
+          if (c) setErrors((e) => ({ ...e, consent: undefined }));
+        }}
+        error={errors.consent}
+        docs={CONSENT.complaint}
+      />
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" size="lg" loading={state.s === "sending"} loadingLabel="Sending">
           Send complaint

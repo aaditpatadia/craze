@@ -1,6 +1,6 @@
 import { SITE } from "@/lib/config";
 import { NextResponse } from "next/server";
-import { looksLikeSpam, validateRequest, type RequestInput } from "@/lib/forms";
+import { agreed, looksLikeSpam, validateRequest, type RequestInput } from "@/lib/forms";
 import { makeReference } from "@/lib/codes";
 import { storeSubmission } from "@/lib/submissions";
 import { guard, readJson, text } from "@/lib/security";
@@ -22,6 +22,7 @@ export async function POST(req: Request) {
     quantity: text(body.quantity, 200),
     timeline: text(body.timeline, 200),
     message: text(body.message, 4000),
+    consent: body.consent === true,
     website: text(body.website, 200),
     startedAt: Number(body.startedAt),
   };
@@ -50,7 +51,7 @@ export async function POST(req: Request) {
     } catch (e) {
       console.error("[api/request] case store failed", e);
     }
-    const { id } = await storeSubmission({ kind: "request", data: { ...data, ...(track ? { track: `${SITE.url}${track}` } : {}) }, reference });
+    const { id } = await storeSubmission({ kind: "request", data: { ...data, consent: agreed("website terms and privacy policy"), ...(track ? { track: `${SITE.url}${track}` } : {}) }, reference });
     return NextResponse.json({ ok: true, id, reference, track });
   } catch (e) {
     console.error("[api/request] store failed", e);

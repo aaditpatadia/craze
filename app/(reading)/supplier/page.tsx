@@ -37,6 +37,7 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
   const session = await requireSupplierSession();
   const a = await getAccount(session.sid);
   if (!a || (!a.emails.includes(session.email) && !session.via)) redirect("/supplier/login?error=not-invited");
+  if (a.status === "paused" && !session.via) redirect("/supplier/login?error=paused");
   const { kind } = await searchParams;
   const subs = await submissionsFor(a.id);
   const c = checklist(a, subs);

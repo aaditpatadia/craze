@@ -6,13 +6,15 @@ import { validateNotify } from "@/lib/forms";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Honeypot, inputClass } from "./Field";
+import { CONSENT, ConsentBox, Honeypot, inputClass } from "./Field";
 
 /** "Notify me" email capture for an upcoming category. */
 export function NotifyForm({ category, categoryName }: { category: string; categoryName: string }) {
   const ids = useId();
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [consentError, setConsentError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const startedAt = useRef(0);
@@ -32,19 +34,21 @@ export function NotifyForm({ category, categoryName }: { category: string; categ
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const errs = validateNotify({ email, category, website, startedAt: startedAt.current });
+    const errs = validateNotify({ email, category, consent, website, startedAt: startedAt.current });
+    setConsentError(errs.consent ?? null);
     if (errs.email) {
       setError(errs.email);
       input.current?.focus();
       return;
     }
+    if (errs.consent) return;
     setError(null);
     setState("sending");
     try {
       const res = await fetch("/api/notify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, category, website, startedAt: startedAt.current }),
+        body: JSON.stringify({ email, category, consent, website, startedAt: startedAt.current }),
       });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (res.ok && data.ok) {
@@ -82,6 +86,18 @@ export function NotifyForm({ category, categoryName }: { category: string; categ
         <Button type="submit" variant="secondary" loading={state === "sending"} loadingLabel="Saving">
           Notify me
         </Button>
+      </div>
+      <div className="mt-3">
+        <ConsentBox
+          id={`${ids}-consent`}
+          checked={consent}
+          onChange={(c) => {
+            setConsent(c);
+            if (c) setConsentError(null);
+          }}
+          error={consentError ?? undefined}
+          docs={CONSENT.privacy}
+        />
       </div>
       {error ? (
         <p id={`${ids}-err`} className="mt-2 text-sm text-danger">

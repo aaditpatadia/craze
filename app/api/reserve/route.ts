@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { SITE } from "@/lib/config";
 import { openCase } from "@/lib/cases";
 import { makeReference } from "@/lib/codes";
-import { looksLikeSpam, parseReserveItems, validateReserve, type ReserveInput } from "@/lib/forms";
+import { agreed, looksLikeSpam, parseReserveItems, validateReserve, type ReserveInput } from "@/lib/forms";
 import { guard, readJson, text } from "@/lib/security";
 import { storeSubmission } from "@/lib/submissions";
 
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
     sector: text(body.sector, 40),
     notes: text(body.notes, 3000),
     agree: body.agree === true,
+    consent: body.consent === true,
     website: text(body.website, 200),
     startedAt: Number(body.startedAt),
   };
@@ -58,7 +59,7 @@ export async function POST(req: Request) {
     void _w;
     void _s;
     void _a;
-    await storeSubmission({ kind: "loi", data: { ...data, ...(track ? { track: `${SITE.url}${track}` } : {}) }, reference });
+    await storeSubmission({ kind: "loi", data: { ...data, consent: agreed("terms of sale and privacy policy"), ...(track ? { track: `${SITE.url}${track}` } : {}) }, reference });
   } catch (e) {
     console.error("[api/reserve] email failed", e);
     if (!track) return NextResponse.json({ ok: false, error: `We could not save this. Nothing was sent. Please email ${SITE.contactEmail}.` }, { status: 500 });

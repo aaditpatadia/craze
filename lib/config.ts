@@ -29,6 +29,8 @@ export const COMPANY = {
   legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Timule",
   /** Registered address lines. Empty until the company is registered. */
   address: [] as string[],
+  /** City for the seat of arbitration and the courts named in every contract on the legal pages. */
+  city: process.env.NEXT_PUBLIC_COMPANY_CITY ?? "",
   /** State of registration, for GST place of supply. */
   state: process.env.NEXT_PUBLIC_COMPANY_STATE ?? "",
   gstin: process.env.NEXT_PUBLIC_GSTIN ?? null,

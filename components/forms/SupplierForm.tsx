@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { upload } from "@vercel/blob/client";
@@ -10,7 +9,7 @@ import { SECTOR_LABEL } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Field, Honeypot, describedBy, inputClass } from "./Field";
+import { CONSENT, ConsentBox, Field, Honeypot, describedBy, inputClass } from "./Field";
 
 export type SupplierCategory = { id: string; name: string; sector: string; live: boolean };
 
@@ -29,6 +28,7 @@ const FIELDS: (keyof SupplierInput)[] = [
   "certificateLink",
   "parts",
   "message",
+  "consent",
 ];
 
 type Status = { state: "idle" } | { state: "sending" } | { state: "sent"; reference?: string } | { state: "error"; message: string };
@@ -66,6 +66,7 @@ function SupplierFormInner({ categories, uploads, initialParts }: Props & { init
     certificateFiles: [],
     certificateLink: "",
     message: "",
+    consent: false,
     website: "",
     startedAt: 0,
   }));
@@ -397,13 +398,17 @@ function SupplierFormInner({ categories, uploads, initialParts }: Props & { init
         </p>
       ) : null}
 
+      <ConsentBox
+        id={`${ids}-consent`}
+        checked={values.consent}
+        onChange={(c) => update({ consent: c }, ["consent"])}
+        error={err("consent")}
+        docs={CONSENT.supplier}
+        extra="What we send is true and complete to the best of our knowledge."
+      />
       <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p id={`${ids}-privacy`} className="max-w-sm text-xs text-fg-subtle">
-          We use these details and certificates only to qualify you. Buyers see suppliers by code, never by name. See the{" "}
-          <Link href="/legal/privacy" className="underline">
-            privacy notice
-          </Link>
-          .
+          We use these details and certificates only to qualify you. Buyers see suppliers by code, never by name.
         </p>
         <Button type="submit" size="lg" loading={status.state === "sending"} loadingLabel="Sending">
           Send application

@@ -13,13 +13,17 @@ export type RequestInput = {
   quantity: string;
   timeline: string;
   message: string;
+  /** Ticked "I agree to the website terms and privacy policy". */
+  consent: boolean;
   /** Honeypot. Real people never see or fill it. */
   website: string;
   /** Milliseconds since epoch when the form was first shown. */
   startedAt: number;
 };
 
-export type NotifyInput = { email: string; category: string; website: string; startedAt: number };
+export type NotifyInput = { email: string; category: string; consent: boolean; website: string; startedAt: number };
+
+export const CONSENT_ERROR = "Tick the box to agree before sending.";
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
@@ -35,6 +39,7 @@ export function validateRequest(v: RequestInput): FieldErrors<RequestInput> {
   if (!(TIMELINES as readonly string[]).includes(v.timeline)) e.timeline = "Choose a timeline.";
   if (v.message.length > 4000) e.message = "Keep this under 4,000 characters.";
   if (v.parts.length > 8000) e.parts = "Keep this under 8,000 characters, or send the full BOM through the checker.";
+  if (v.consent !== true) e.consent = CONSENT_ERROR;
   return e;
 }
 
@@ -42,10 +47,11 @@ export function validateNotify(v: NotifyInput): FieldErrors<NotifyInput> {
   const e: FieldErrors<NotifyInput> = {};
   if (!EMAIL.test(v.email.trim())) e.email = "Enter an email address.";
   if (!v.category) e.category = "Missing category.";
+  if (v.consent !== true) e.consent = CONSENT_ERROR;
   return e;
 }
 
-export type InvestorInput = { name: string; email: string; firm: string; interest: string; message: string; website: string; startedAt: number };
+export type InvestorInput = { name: string; email: string; firm: string; interest: string; message: string; consent: boolean; website: string; startedAt: number };
 
 export function validateInvestor(v: InvestorInput): FieldErrors<InvestorInput> {
   const e: FieldErrors<InvestorInput> = {};
@@ -53,6 +59,7 @@ export function validateInvestor(v: InvestorInput): FieldErrors<InvestorInput> {
   if (!EMAIL.test(v.email.trim())) e.email = "Enter an email address.";
   if (v.firm.trim().length < 2) e.firm = "Enter your firm, or 'Angel'.";
   if (v.message.length > 3000) e.message = "Keep this under 3,000 characters.";
+  if (v.consent !== true) e.consent = CONSENT_ERROR;
   return e;
 }
 
@@ -114,6 +121,8 @@ export type SupplierInput = {
   /** Or a shared link (Drive, Dropbox, website) to the certificates. */
   certificateLink: string;
   message: string;
+  /** Ticked "I agree to the supplier terms and privacy policy". */
+  consent: boolean;
   website: string;
   startedAt: number;
 };
@@ -143,6 +152,7 @@ export function validateSupplier(v: SupplierInput): FieldErrors<SupplierInput> {
   if (v.parts.length > 4000) e.parts = "Keep this under 4,000 characters.";
   if (v.message.length > 4000) e.message = "Keep this under 4,000 characters.";
   if (v.certificationsOther.length > 300) e.certificationsOther = "Keep this under 300 characters.";
+  if (v.consent !== true) e.consent = CONSENT_ERROR;
   return e;
 }
 
@@ -159,6 +169,8 @@ export type ReserveInput = {
   sector: string;
   notes: string;
   agree: boolean;
+  /** Ticked "I agree to the terms of sale and privacy policy". */
+  consent: boolean;
   website: string;
   startedAt: number;
 };
@@ -191,6 +203,10 @@ export function validateReserve(v: ReserveInput): FieldErrors<ReserveInput> {
   if (!EMAIL.test(v.email.trim())) e.email = "Enter an email address.";
   if (!(SECTORS as readonly string[]).includes(v.sector)) e.sector = "Choose a sector.";
   if (!v.agree) e.agree = "Confirm that this is a non-binding letter of intent.";
+  if (v.consent !== true) e.consent = CONSENT_ERROR;
   if (v.notes.length > 3000) e.notes = "Keep this under 3,000 characters.";
   return e;
 }
+
+/** How a ticked consent box is written into a stored submission, so the record shows what was agreed and when. */
+export const agreed = (what: string) => `Ticked: agrees to the ${what}, ${new Date().toISOString()}`;

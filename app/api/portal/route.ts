@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { supplierFrom } from "@/lib/auth";
 import { SITE } from "@/lib/config";
 import { AGREEMENT_VERSION, KIND_IDS, fieldsOf, kindOf, type SubmissionKind, type SupplierProfile } from "@/lib/portal";
-import { createSubmission, vaultFiles, getAccount, getSubmissions, removeSubmission, saveAccount, settleStatus } from "@/lib/portal-server";
+import { createSubmission, eraseFiles, vaultFiles, getAccount, getSubmissions, removeSubmission, saveAccount, settleStatus } from "@/lib/portal-server";
 import { guard, readJson, text } from "@/lib/security";
 import { storeSubmission } from "@/lib/submissions";
 
@@ -55,6 +55,8 @@ export async function POST(req: Request) {
   }
 
   if (body.action === "agree") {
+    // Only the supplier can accept the terms: a team member viewing the portal for them cannot.
+    if (session.via) return err("Only the supplier can accept the terms, from their own Google sign-in.", 403);
     const name = text(body.name, 120).trim();
     const title = text(body.title, 120).trim();
     if (name.length < 2 || title.length < 2 || body.confirm !== true) return err("Type your full name and title, and tick the box.", 422);
@@ -119,6 +121,7 @@ export async function POST(req: Request) {
     if (!sub) return err("Not found.", 404);
     if (sub.status !== "submitted") return err("Only submissions still waiting for review can be withdrawn.", 409);
     await removeSubmission(sub.id);
+    await eraseFiles(sub.files.map((f) => f.url));
     await saveAccount(account, by, `${sub.ref} withdrawn`);
     revalidatePath("/supplier");
     return NextResponse.json({ ok: true });

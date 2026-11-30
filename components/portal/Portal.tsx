@@ -155,13 +155,17 @@ export function AgreementForm({ accepted }: { accepted?: { name: string; title: 
         </label>
       </div>
       <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" required checked={v.confirm} onChange={(e) => setV({ ...v, confirm: e.target.checked })} className="mt-1 size-4 accent-[var(--color-accent)]" />
+        <input type="checkbox" required checked={v.confirm} onChange={(e) => setV({ ...v, confirm: e.target.checked })} className="mt-1 size-4 accent-accent" />
         <span>
-          I have read the{" "}
+          I have read and agree to the{" "}
           <Link href="/legal/supplier-terms" target="_blank" className="text-accent hover:underline">
             Timule supplier terms
+          </Link>{" "}
+          and the{" "}
+          <Link href="/legal/privacy" target="_blank" className="text-accent hover:underline">
+            privacy policy
           </Link>
-          , I am authorised to accept them for my company, and everything we submit in this portal is true and complete to the best of our knowledge.
+          . I am authorised to accept them for my company, and everything we submit in this portal is true and complete to the best of our knowledge.
         </span>
       </label>
       <div className="flex flex-wrap items-center gap-4">

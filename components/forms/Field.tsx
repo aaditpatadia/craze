@@ -49,6 +49,87 @@ export function describedBy(id: string, hint?: string, error?: string) {
   return cn(hint && `${id}-hint`, error && `${id}-error`) || undefined;
 }
 
+export type ConsentDoc = { href: string; label: string };
+
+/**
+ * The required "I agree" tick-box. Links open in a new tab so the form keeps what was typed.
+ * The server checks the same tick and records it with the submission.
+ */
+export function ConsentBox({
+  id,
+  checked,
+  onChange,
+  onBlur,
+  error,
+  docs,
+  extra,
+}: {
+  id: string;
+  checked: boolean;
+  onChange: (v: boolean) => void;
+  onBlur?: () => void;
+  error?: string;
+  docs: ConsentDoc[];
+  /** A further confirmation, written after the documents. */
+  extra?: string;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className="flex items-start gap-3 text-sm">
+        <input
+          id={id}
+          type="checkbox"
+          checked={checked}
+          onChange={(e) => onChange(e.target.checked)}
+          onBlur={onBlur}
+          aria-invalid={!!error || undefined}
+          aria-describedby={error ? `${id}-error` : undefined}
+          className="mt-0.5 size-4 shrink-0 accent-accent"
+        />
+        <span className="text-fg-muted">
+          I have read and agree to the{" "}
+          {docs.map((d, i) => (
+            <span key={d.href}>
+              {i > 0 ? (i === docs.length - 1 ? " and the " : ", the ") : null}
+              <a href={d.href} target="_blank" rel="noopener" className="text-accent underline-offset-2 hover:underline">
+                {d.label}
+              </a>
+            </span>
+          ))}
+          .{extra ? ` ${extra}` : ""}
+        </span>
+      </label>
+      {error ? (
+        <p id={`${id}-error`} className="mt-2 flex items-start gap-1.5 text-sm text-danger">
+          <Icon name="alert" size={16} className="mt-0.5 shrink-0" />
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The documents each form asks people to accept. */
+export const CONSENT = {
+  site: [
+    { href: "/legal/website-terms", label: "website terms" },
+    { href: "/legal/privacy", label: "privacy policy" },
+  ],
+  sale: [
+    { href: "/legal/terms", label: "terms of sale" },
+    { href: "/legal/privacy", label: "privacy policy" },
+  ],
+  supplier: [
+    { href: "/legal/supplier-terms", label: "supplier terms" },
+    { href: "/legal/privacy", label: "privacy policy" },
+  ],
+  complaint: [
+    { href: "/legal/returns", label: "returns and warranty policy" },
+    { href: "/legal/privacy", label: "privacy policy" },
+  ],
+  privacy: [{ href: "/legal/privacy", label: "privacy policy" }],
+} satisfies Record<string, ConsentDoc[]>;
+
 /** Off-screen honeypot. Hidden from people and assistive tech; bots tend to fill it. */
 export function Honeypot({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { SITE } from "@/lib/config";
 import { makeReference } from "@/lib/codes";
-import { looksLikeSpam, validateInvestor, type InvestorInput } from "@/lib/forms";
+import { agreed, looksLikeSpam, validateInvestor, type InvestorInput } from "@/lib/forms";
 import { guard, readJson, text } from "@/lib/security";
 import { storeSubmission } from "@/lib/submissions";
 
@@ -18,6 +18,7 @@ export async function POST(req: Request) {
     firm: text(body.firm, 160),
     interest: text(body.interest, 80),
     message: text(body.message, 3000),
+    consent: body.consent === true,
     website: text(body.website, 200),
     startedAt: Number(body.startedAt),
   };
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
     void _w;
     void _s;
     const reference = makeReference("TMF");
-    await storeSubmission({ kind: "investor", data, reference });
+    await storeSubmission({ kind: "investor", data: { ...data, consent: agreed("website terms and privacy policy") }, reference });
     return NextResponse.json({ ok: true, reference });
   } catch (e) {
     console.error("[api/investor] store failed", e);

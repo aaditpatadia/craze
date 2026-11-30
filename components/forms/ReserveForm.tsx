@@ -6,10 +6,10 @@ import { cn } from "@/lib/cn";
 import { SECTORS, TIMELINES, parseReserveItems, validateReserve, type FieldErrors, type ReserveInput } from "@/lib/forms";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Field, Honeypot, describedBy, inputClass } from "./Field";
+import { CONSENT, ConsentBox, Field, Honeypot, describedBy, inputClass } from "./Field";
 
 type Status = { state: "idle" } | { state: "sending" } | { state: "sent"; reference?: string; track?: string | null } | { state: "error"; message: string };
-const ORDER: (keyof ReserveInput)[] = ["items", "timeline", "sector", "company", "name", "email", "agree"];
+const ORDER: (keyof ReserveInput)[] = ["items", "timeline", "sector", "company", "name", "email", "agree", "consent"];
 
 export function ReserveForm({ initialCode = "" }: { initialCode?: string }) {
   const ids = useId();
@@ -24,6 +24,7 @@ export function ReserveForm({ initialCode = "" }: { initialCode?: string }) {
     sector: "",
     notes: "",
     agree: false,
+    consent: false,
     website: "",
     startedAt: 0,
   });
@@ -177,7 +178,7 @@ export function ReserveForm({ initialCode = "" }: { initialCode?: string }) {
               setTouched((t) => ({ ...t, agree: true }));
             }}
             aria-invalid={!!err("agree") || undefined}
-            className="mt-1 size-4 shrink-0 accent-[var(--color-accent)]"
+            className="mt-1 size-4 shrink-0 accent-accent"
           />
           <span className="text-fg-muted">
             This is a non-binding letter of intent. It tells Timule we plan to buy these codes in these quantities if price, lead time and evidence meet our needs. No payment
@@ -186,6 +187,16 @@ export function ReserveForm({ initialCode = "" }: { initialCode?: string }) {
         </label>
         {err("agree") ? <p className="mt-2 text-sm text-danger">{err("agree")}</p> : null}
       </div>
+      <ConsentBox
+        id={id("consent")}
+        checked={v.consent}
+        onChange={(c) => {
+          update("consent", c);
+          setTouched((t) => ({ ...t, consent: true }));
+        }}
+        error={err("consent")}
+        docs={CONSENT.sale}
+      />
       {status.state === "error" ? (
         <p role="alert" className="flex items-start gap-2 text-sm text-danger">
           <Icon name="alert" size={16} className="mt-0.5 shrink-0" /> {status.message}

@@ -10,11 +10,11 @@ import { Button, LinkButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { BOM_HANDOFF_KEY } from "@/components/bom/BomChecker";
 import { readQuoteText, readQuoteUnits, useQuote } from "@/lib/quote";
-import { Field, Honeypot, describedBy, inputClass } from "./Field";
+import { CONSENT, ConsentBox, Field, Honeypot, describedBy, inputClass } from "./Field";
 
 type Status = { state: "idle" } | { state: "sending" } | { state: "sent"; reference?: string; track?: string | null } | { state: "error"; message: string };
 
-const FIELDS: (keyof RequestInput)[] = ["company", "email", "role", "parts", "quantity", "timeline", "message"];
+const FIELDS: (keyof RequestInput)[] = ["company", "email", "role", "parts", "quantity", "timeline", "message", "consent"];
 
 /** Prefills from the URL (?part=, ?qty=, ?from=bom). Wrap in Suspense with RequestFormStatic as fallback. */
 export function RequestForm() {
@@ -41,6 +41,7 @@ function RequestFormInner({ initialParts, initialQty, fromQuote = false }: { ini
     quantity: initialQty,
     timeline: "",
     message: "",
+    consent: false,
     website: "",
     startedAt: 0,
   }));
@@ -191,13 +192,21 @@ function RequestFormInner({ initialParts, initialQty, fromQuote = false }: { ini
         </p>
       ) : null}
 
+      <ConsentBox
+        id={`${ids}-consent`}
+        checked={values.consent}
+        onChange={(c) => {
+          const next = { ...values, consent: c };
+          setValues(next);
+          if (touched.consent) setErrors(validateRequest(next));
+        }}
+        onBlur={blur("consent")}
+        error={err("consent")}
+        docs={CONSENT.site}
+      />
       <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p id={`${ids}-privacy`} className="max-w-sm text-xs text-fg-subtle">
-          We use these details only to reply to this request. See the{" "}
-          <Link href="/legal/privacy" className="underline">
-            privacy notice
-          </Link>
-          .
+          We use these details only to reply to this request.
         </p>
         <Button type="submit" size="lg" loading={status.state === "sending"} loadingLabel="Sending">
           Send request

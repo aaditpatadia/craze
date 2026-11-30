@@ -16,8 +16,7 @@ const DISPUTES = (
   <>
     <p>
       These terms are governed by the laws of India. The parties will first try to settle any dispute by good-faith discussion between senior people for 30 days. A dispute not settled that
-      way is referred to arbitration by a sole arbitrator appointed by agreement under the Arbitration and Conciliation Act, 1996. The seat of arbitration is the city of {NAME}&apos;s
-      registered office, the language is English, and the award is final and binding. Subject to that, the courts at that city have exclusive jurisdiction, including for urgent interim relief.
+      way is referred to arbitration by a sole arbitrator appointed by agreement under the Arbitration and Conciliation Act, 1996. The seat of arbitration is {COMPANY.city ? COMPANY.city : <>the city of {NAME}&apos;s registered office</>}, the language is English, and the award is final and binding. Subject to that, the courts at that city have exclusive jurisdiction, including for urgent interim relief.
     </p>
   </>
 );

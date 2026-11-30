@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { makeSession, supplierCookie, teamFrom } from "@/lib/auth";
 import { getCategories } from "@/lib/content";
 import { REVIEW_STATES, SUPPLIER_STATUSES, type ReviewState, type SupplierStatus } from "@/lib/portal";
-import { createAccount, getAccount, getAccounts, getSubmissions, removeSubmission, saveAccount, saveSubmission } from "@/lib/portal-server";
+import { createAccount, eraseFiles, eraseVault, getAccount, getAccounts, getSubmissions, removeSubmission, saveAccount, saveSubmission } from "@/lib/portal-server";
 import { guard, readJson, text } from "@/lib/security";
 import { deleteRecord, secretId } from "@/lib/store";
 import { sendInvitation } from "@/lib/invite";
@@ -138,6 +138,7 @@ export async function POST(req: Request) {
     const sub = (await getSubmissions()).find((s) => s.id === text(body.subId, 20));
     if (!sub) return err("Submission not found.", 404);
     await removeSubmission(sub.id);
+    await eraseFiles(sub.files.map((f) => f.url));
     const owner = await getAccount(sub.supplierId);
     if (owner) await saveAccount(owner, by, `${sub.ref} deleted by ${by}`);
     return done();
@@ -149,6 +150,7 @@ export async function POST(req: Request) {
     const subs = (await getSubmissions()).filter((s) => s.supplierId === account.id);
     await Promise.all(subs.map((s) => removeSubmission(s.id)));
     await deleteRecord(`suppliers/${account.id}.json`);
+    await eraseVault(account.id);
     return done();
   }
 

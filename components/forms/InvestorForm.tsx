@@ -5,12 +5,12 @@ import { validateInvestor, type FieldErrors, type InvestorInput } from "@/lib/fo
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { Honeypot, inputClass } from "./Field";
+import { CONSENT, ConsentBox, Honeypot, inputClass } from "./Field";
 
 const INTERESTS = ["Send me the deck", "Book a 30-minute call", "Both"];
 
 export function InvestorForm() {
-  const [v, setV] = useState({ name: "", email: "", firm: "", interest: INTERESTS[2]!, message: "", website: "" });
+  const [v, setV] = useState({ name: "", email: "", firm: "", interest: INTERESTS[2]!, message: "", consent: false, website: "" });
   const [errors, setErrors] = useState<FieldErrors<InvestorInput>>({});
   const [state, setState] = useState<"idle" | "sending" | "done">("idle");
   const [fail, setFail] = useState<string | null>(null);
@@ -90,6 +90,7 @@ export function InvestorForm() {
         <textarea value={v.message} onChange={(e) => setV({ ...v, message: e.target.value })} rows={4} className={cn(inputClass, "border-line py-2.5 font-normal")} />
         {errors.message ? <span className="mt-1 block text-sm font-normal text-danger">{errors.message}</span> : null}
       </label>
+      <ConsentBox id="investor-consent" checked={v.consent} onChange={(c) => setV({ ...v, consent: c })} error={errors.consent} docs={CONSENT.site} />
       <Honeypot value={v.website} onChange={(w) => setV({ ...v, website: w })} />
       {fail ? (
         <p role="alert" className="text-sm text-danger">

@@ -3,7 +3,7 @@ import { revalidatePath } from "next/cache";
 import { SITE } from "@/lib/config";
 import { openCase } from "@/lib/cases";
 import { makeReference } from "@/lib/codes";
-import { looksLikeSpam } from "@/lib/forms";
+import { CONSENT_ERROR, agreed, looksLikeSpam } from "@/lib/forms";
 import { COMPLAINT_ISSUES, COMPLAINT_SEVERITY, codesIn } from "@/lib/pipeline";
 import { guard, readJson, text } from "@/lib/security";
 import { storeSubmission } from "@/lib/submissions";
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
     issue: text(b.issue, 80),
     severity: text(b.severity, 120),
     description: text(b.description, 5000).trim(),
+    consent: b.consent === true,
     website: text(b.website, 200),
     startedAt: Number(b.startedAt),
   };
@@ -43,6 +44,7 @@ export async function POST(req: Request) {
   if (!(COMPLAINT_ISSUES as readonly string[]).includes(v.issue)) errors.issue = "Choose what went wrong.";
   if (!(COMPLAINT_SEVERITY as readonly string[]).includes(v.severity)) errors.severity = "Choose how serious it is.";
   if (v.description.length < 20) errors.description = "Describe what happened in a few sentences: when, how many, what you measured.";
+  if (!v.consent) errors.consent = CONSENT_ERROR;
   if (Object.keys(errors).length) return NextResponse.json({ ok: false, errors }, { status: 422 });
 
   const files = (Array.isArray(b.files) ? b.files : [])
@@ -82,7 +84,7 @@ export async function POST(req: Request) {
     await storeSubmission({
       kind: "complaint",
       reference,
-      data: { ...data, files: files.map((f) => f.name).join(", "), ...(track ? { track: `${SITE.url}${track}` } : {}) },
+      data: { ...data, consent: agreed("returns and warranty policy and privacy policy"), files: files.map((f) => f.name).join(", "), ...(track ? { track: `${SITE.url}${track}` } : {}) },
     });
   } catch (e) {
     console.error("[api/complaint] email failed", e);
