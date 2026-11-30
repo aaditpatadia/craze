@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { SignOut } from "@/components/auth/SignIn";
-import { AgreementForm, ProfileForm, SubmitForm, WithdrawButton } from "@/components/portal/Portal";
+import { AgreementRecord, ProfileForm, SubmitForm, TermsGate, WithdrawButton } from "@/components/portal/Portal";
 import { SubmissionCard } from "@/components/portal/SubmissionCard";
 import { Icon } from "@/components/ui/Icon";
 import { Container } from "@/components/ui/Layout";
@@ -46,9 +46,14 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
   const products = getProducts().map((p) => ({ code: p.code.replace(/-A$/, ""), name: p.name, category: getCategory(p.category)?.name ?? "Other" }));
   const next = c.items.find((i) => i.state === "missing" || i.state === "changes");
   const pct = Math.round((c.done / c.total) * 100);
+  const signed = a.agreement?.version === AGREEMENT_VERSION ? a.agreement : undefined;
+  // The supplier signs the current terms before anything else. A team member viewing the portal is not asked.
+  const gate = !signed && !session.via;
 
   return (
     <>
+      {gate ? <TermsGate company={a.profile?.legalName || a.company} updated={!!a.agreement} /> : null}
+      <div inert={gate} aria-hidden={gate || undefined}>
       {session.via ? (
         <div className="border-b border-accent/40 bg-accent/10">
           <Container className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
@@ -233,7 +238,11 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
                 <li>Everything we share is confidential.</li>
               </ul>
               <div className="mt-5">
-                <AgreementForm accepted={a.agreement?.version === AGREEMENT_VERSION ? a.agreement : undefined} />
+                {signed ? (
+                  <AgreementRecord a={signed} />
+                ) : (
+                  <p className="text-sm text-fg-muted">{session.via ? "Not signed yet. Only the supplier can sign, from their own Google sign-in." : "Not signed yet."}</p>
+                )}
               </div>
             </section>
 
@@ -257,7 +266,7 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
             <section className="rounded-2xl border border-line p-6 text-sm text-fg-muted">
               <h2 className="text-lg font-semibold text-fg">Your data</h2>
               <p className="mt-2">
-                Files you upload are stored privately and are visible only to you and the Timule team. We never show your company name, documents or prices to buyers. See the{" "}
+                Files you upload are stored privately and are visible only to you and the Timule team. On parts and quotes buyers see only your TMS code, never your documents or prices. See the{" "}
                 <Link href="/legal/privacy" target="_blank" rel="noopener" className="text-accent hover:underline">
                   privacy notice
                 </Link>
@@ -267,6 +276,7 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
           </div>
         </div>
       </Container>
+      </div>
     </>
   );
 }

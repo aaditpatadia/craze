@@ -2,10 +2,10 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { supplierFrom } from "@/lib/auth";
 import { SITE } from "@/lib/config";
-import { AGREEMENT_VERSION, KIND_IDS, fieldsOf, kindOf, type SubmissionKind, type SupplierProfile } from "@/lib/portal";
+import { AGREEMENT_VERSION, KIND_IDS, TERMS_STATEMENTS, fieldsOf, kindOf, type Agreement, type SubmissionKind, type SupplierProfile } from "@/lib/portal";
 import { createSubmission, eraseFiles, vaultFiles, getAccount, getSubmissions, removeSubmission, saveAccount, settleStatus } from "@/lib/portal-server";
 import { guard, readJson, text } from "@/lib/security";
-import { storeSubmission } from "@/lib/submissions";
+import { clientIp, storeSubmission } from "@/lib/submissions";
 
 export const runtime = "nodejs";
 
@@ -59,13 +59,41 @@ export async function POST(req: Request) {
     if (session.via) return err("Only the supplier can accept the terms, from their own Google sign-in.", 403);
     const name = text(body.name, 120).trim();
     const title = text(body.title, 120).trim();
-    if (name.length < 2 || title.length < 2 || body.confirm !== true) return err("Type your full name and title, and tick the box.", 422);
-    const next = await saveAccount(
-      { ...account, agreement: { version: AGREEMENT_VERSION, acceptedAt: new Date().toISOString(), name, title, email: session.email } },
-      by,
-      `Supplier terms ${AGREEMENT_VERSION} accepted by ${name}, ${title}`,
-    );
+    const company = text(body.company, 200).trim();
+    const initials = text(body.initials, 10).trim().toUpperCase();
+    const ticks = Array.isArray(body.statements) ? body.statements : [];
+    if (name.length < 2 || title.length < 2 || company.length < 2) return err("Type your full name, title and company name.", 422);
+    if (!/^[A-Z]{1,5}$/.test(initials) || initials[0] !== name[0]?.toUpperCase()) return err("Type your initials, starting with the first letter of your name.", 422);
+    if (ticks.length !== TERMS_STATEMENTS.length || !ticks.every((t) => t === true)) return err("Tick every statement to accept the terms.", 422);
+    const agreement: Agreement = {
+      version: AGREEMENT_VERSION,
+      acceptedAt: new Date().toISOString(),
+      name,
+      title,
+      company,
+      initials,
+      email: session.email,
+      ip: clientIp(req),
+      statements: [...TERMS_STATEMENTS],
+    };
+    const next = await saveAccount({ ...account, agreement }, by, `Supplier terms ${AGREEMENT_VERSION} accepted and signed "${initials}" by ${name}, ${title}, for ${company}`);
     await settleStatus(next, by);
+    // Tell the team by email. A failure here never loses the acceptance.
+    try {
+      await storeSubmission({
+        kind: "portal",
+        reference: account.code,
+        data: {
+          subject: `${company}: supplier terms ${AGREEMENT_VERSION} signed`,
+          supplier: `${account.code} ${account.company}`,
+          what: `Signed "${initials}" by ${name}, ${title}, for ${company}`,
+          by: session.email,
+          review: `${SITE.url}/team/suppliers/${account.id}`,
+        },
+      });
+    } catch (e) {
+      console.error("[portal] notify failed", e);
+    }
     revalidatePath("/supplier");
     return NextResponse.json({ ok: true });
   }

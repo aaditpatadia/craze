@@ -26,7 +26,12 @@ export const SITE = {
  */
 export const COMPANY = {
   tradeName: "Timule",
-  legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Timule",
+  /** Until the company is incorporated, the founders run Timule in their own names. */
+  legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Aadit Patadia and Kashish Shah, trading as Timule",
+  /** The people who run Timule and answer for it until it is incorporated. */
+  founders: ["Aadit Patadia", "Kashish Shah"],
+  /** False until the company is registered. The legal pages say so plainly. */
+  incorporated: process.env.NEXT_PUBLIC_INCORPORATED === "true",
   /** Registered address lines. Empty until the company is registered. */
   address: [] as string[],
   /** City for the seat of arbitration and the courts named in every contract on the legal pages. */

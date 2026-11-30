@@ -4,11 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
-import { SUBMISSION_KINDS, VAULT_FILE, fieldsOf, fileHref, kindOf, type PortalFile, type SubmissionKind, type SupplierProfile, type TeamRequest } from "@/lib/portal";
+import { SUBMISSION_KINDS, TERMS_STATEMENTS, VAULT_FILE, type Agreement, fieldsOf, fileHref, kindOf, type PortalFile, type SubmissionKind, type SupplierProfile, type TeamRequest } from "@/lib/portal";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { inputClass } from "@/components/forms/Field";
 import { Uploader } from "./Uploader";
+import { SignOut } from "@/components/auth/SignIn";
+import { COMPANY } from "@/lib/config";
 
 async function post(body: Record<string, unknown>) {
   const res = await fetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -110,71 +112,182 @@ export function ProfileForm({ initial }: { initial?: SupplierProfile }) {
   );
 }
 
-export function AgreementForm({ accepted }: { accepted?: { name: string; title: string; acceptedAt: string } }) {
-  const router = useRouter();
-  const [v, setV] = useState({ name: "", title: "", confirm: false });
-  const [busy, setBusy] = useState(false);
-  const [m, setM] = useState<{ ok: boolean; text: string } | null>(null);
-  if (accepted)
-    return (
-      <p className="flex items-start gap-2 text-sm">
-        <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
-        <span>
-          Accepted by {accepted.name}, {accepted.title}, on{" "}
-          {new Date(accepted.acceptedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" })}.{" "}
+/** The signed acceptance, as the supplier and the team see it. */
+export function AgreementRecord({ a }: { a: Agreement }) {
+  return (
+    <div className="flex items-start gap-2 text-sm">
+      <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
+      <div>
+        <p>
+          Version {a.version} accepted by <strong className="font-semibold">{a.name}</strong>, {a.title}
+          {a.company ? <>, for {a.company}</> : null}, on {when(a.acceptedAt)}.
+        </p>
+        {a.initials ? (
+          <p className="mt-1 text-fg-muted">
+            Signed with the initials <span className="code-text font-semibold text-fg">{a.initials}</span> from {a.email}.
+          </p>
+        ) : null}
+        <p className="mt-1">
           <Link href="/legal/supplier-terms" target="_blank" className="text-accent hover:underline">
             Read the terms
           </Link>
-        </span>
-      </p>
-    );
+        </p>
+      </div>
+    </div>
+  );
+}
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" }) + " IST";
+
+/** Initials suggested from a typed name: "Rushabh K Shah" gives "RKS". */
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0]!.toUpperCase())
+    .join("")
+    .replace(/[^A-Z]/g, "")
+    .slice(0, 5);
+
+const POINTS: [string, string][] = [
+  [
+    "Who we are",
+    `Timule is an early-stage startup founded by ${COMPANY.founders.join(" and ")}.${COMPANY.incorporated ? "" : " It is not yet incorporated, so until it is, they run Timule in their own names and these terms are with them."}`,
+  ],
+  ["When we incorporate", "These terms, your orders, documents and records pass to the company. You agree to that now, and we tell you when it happens."],
+  ["Raising money", "We may tell investors, lenders and programmes that you supply or are onboarding with us, and show your documents in due diligence, only under confidentiality. Never your prices."],
+  ["Naming you", "We may name your company as a Timule supplier in decks, press and on our site. Buyers ordering parts still see only your TMS code. Ask us to stop at any time."],
+  ["No promise of orders", "Onboarding is not a commitment to buy. Only an accepted purchase order (TMP) commits us."],
+  ["Quality and honesty", "Build exactly to the sheet, test every batch, keep records for 5 years, declare origin honestly. Buyers we bring stay with Timule for 24 months."],
+];
+
+/**
+ * Shown over the whole portal, page blurred behind, until the supplier signs the current terms.
+ * They type their name, title, company and initials and tick each statement; the server records all of it.
+ */
+export function TermsGate({ company, updated }: { company: string; updated: boolean }) {
+  const router = useRouter();
+  const [v, setV] = useState({ name: "", title: "", company, initials: "" });
+  const [ticks, setTicks] = useState<boolean[]>(TERMS_STATEMENTS.map(() => false));
+  const [touchedInitials, setTouchedInitials] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [m, setM] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, []);
+  const initials = touchedInitials ? v.initials : initialsOf(v.name);
   return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        setM(null);
-        try {
-          await post({ action: "agree", ...v });
-          router.refresh();
-        } catch (err) {
-          setM({ ok: false, text: err instanceof Error ? err.message : "Failed." });
-          setBusy(false);
-        }
-      }}
-      className="space-y-4"
-    >
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <label className={lbl}>
-          Your full name
-          <input required value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={ctl} autoComplete="name" />
-        </label>
-        <label className={lbl}>
-          Your title
-          <input required value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} className={ctl} placeholder="Director" />
-        </label>
+    <div role="dialog" aria-modal="true" aria-labelledby="gate-title" className="fixed inset-0 z-[100] overflow-y-auto bg-bg/50 backdrop-blur-md">
+      <div className="flex min-h-full items-start justify-center p-4 sm:items-center sm:p-8">
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setBusy(true);
+            setM(null);
+            try {
+              await post({ action: "agree", ...v, initials, statements: ticks });
+              router.refresh();
+            } catch (err) {
+              setM({ ok: false, text: err instanceof Error ? err.message : "Failed." });
+              setBusy(false);
+            }
+          }}
+          className="w-full max-w-2xl rounded-2xl border border-line bg-bg p-6 shadow-2xl sm:p-8"
+        >
+          <p className="code-text text-xs uppercase tracking-[0.2em] text-fg-subtle">{updated ? "Our terms were updated" : "Before you start"}</p>
+          <h2 id="gate-title" className="mt-2 text-2xl font-semibold tracking-tight">
+            Who you are working with
+          </h2>
+          <p className="mt-2 text-sm text-fg-muted">
+            {updated
+              ? "We rewrote the supplier terms to say plainly who runs Timule and what happens as we grow. Please read and sign the new version to keep using the portal."
+              : "Please read this and sign the supplier terms before you use the portal. It takes a minute, and it means we both know where we stand."}
+          </p>
+
+          <dl className="mt-5 space-y-3 rounded-xl border border-line bg-bg-subtle p-4 text-sm">
+            {POINTS.map(([k, d]) => (
+              <div key={k} className="sm:grid sm:grid-cols-[10rem_1fr] sm:gap-3">
+                <dt className="font-semibold">{k}</dt>
+                <dd className="text-fg-muted">{d}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-sm">
+            Read the full{" "}
+            <Link href="/legal/supplier-terms" target="_blank" className="text-accent hover:underline">
+              supplier terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/legal/privacy" target="_blank" className="text-accent hover:underline">
+              privacy notice
+            </Link>{" "}
+            (they open in a new tab).
+          </p>
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <label className={lbl}>
+              Your full name
+              <input required minLength={2} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={ctl} autoComplete="name" />
+            </label>
+            <label className={lbl}>
+              Your title
+              <input required minLength={2} value={v.title} onChange={(e) => setV({ ...v, title: e.target.value })} className={ctl} placeholder="Director" autoComplete="organization-title" />
+            </label>
+            <label className={lbl}>
+              Company name
+              <input required minLength={2} value={v.company} onChange={(e) => setV({ ...v, company: e.target.value })} className={ctl} autoComplete="organization" />
+            </label>
+            <label className={lbl}>
+              Your initials, as your signature
+              <input
+                required
+                value={initials}
+                onChange={(e) => {
+                  setTouchedInitials(true);
+                  setV({ ...v, initials: e.target.value.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5) });
+                }}
+                className={cn(ctl, "code-text uppercase tracking-widest")}
+                placeholder="RS"
+              />
+            </label>
+          </div>
+
+          <fieldset className="mt-5 space-y-3">
+            <legend className="sr-only">Statements to accept</legend>
+            {TERMS_STATEMENTS.map((t, i) => (
+              <label key={i} className="flex items-start gap-3 text-sm">
+                <input
+                  type="checkbox"
+                  required
+                  checked={ticks[i]}
+                  onChange={(e) => setTicks(ticks.map((x, j) => (j === i ? e.target.checked : x)))}
+                  className="mt-0.5 size-4 shrink-0 accent-accent"
+                />
+                <span className="text-fg-muted">{t}</span>
+              </label>
+            ))}
+          </fieldset>
+
+          <p className="mt-5 text-xs text-fg-subtle">
+            Your typed name, initials and ticks are your electronic signature. We record them with the date, time, your Google account and internet address, and show the record in your portal.
+          </p>
+          <div className="mt-5 flex flex-wrap items-center gap-4">
+            <Button type="submit" loading={busy} loadingLabel="Signing">
+              Accept and sign
+            </Button>
+            <SignOut who="supplier" label="Not now, sign out" />
+          </div>
+          <div className="mt-3">
+            <Msg m={m} />
+          </div>
+        </form>
       </div>
-      <label className="flex items-start gap-3 text-sm">
-        <input type="checkbox" required checked={v.confirm} onChange={(e) => setV({ ...v, confirm: e.target.checked })} className="mt-1 size-4 accent-accent" />
-        <span>
-          I have read and agree to the{" "}
-          <Link href="/legal/supplier-terms" target="_blank" className="text-accent hover:underline">
-            Timule supplier terms
-          </Link>{" "}
-          and the{" "}
-          <Link href="/legal/privacy" target="_blank" className="text-accent hover:underline">
-            privacy policy
-          </Link>
-          . I am authorised to accept them for my company, and everything we submit in this portal is true and complete to the best of our knowledge.
-        </span>
-      </label>
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" loading={busy} loadingLabel="Recording">
-          Accept the supplier terms
-        </Button>
-        <Msg m={m} />
-      </div>
-    </form>
+    </div>
   );
 }
 

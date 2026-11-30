@@ -5,7 +5,7 @@ import { TeamNav } from "@/components/team/TeamNav";
 import { Container, SectionHeading } from "@/components/ui/Layout";
 import { requireTeam } from "@/lib/auth-server";
 import { getCategories } from "@/lib/content";
-import { checklist, supplierStatusOf, SUPPLIER_STATUSES } from "@/lib/portal";
+import { AGREEMENT_VERSION, checklist, supplierStatusOf, SUPPLIER_STATUSES } from "@/lib/portal";
 import { getAccounts, getSubmissions } from "@/lib/portal-server";
 
 export const metadata: Metadata = { title: "Suppliers", robots: { index: false, follow: false } };
@@ -45,13 +45,14 @@ export default async function TeamSuppliersPage() {
           <SectionHeading id="list-title" title="All suppliers" />
           {rows.length ? (
             <div className="mt-6 overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-sm">
+              <table className="w-full min-w-[880px] text-left text-sm">
                 <thead className="text-xs text-fg-subtle">
                   <tr className="border-b border-line">
                     <th className="py-2 pr-4 font-medium">Code</th>
                     <th className="py-2 pr-4 font-medium">Company</th>
                     <th className="py-2 pr-4 font-medium">Status</th>
                     <th className="py-2 pr-4 font-medium">Checklist</th>
+                    <th className="py-2 pr-4 font-medium">Terms signed</th>
                     <th className="py-2 pr-4 font-medium">To review</th>
                     <th className="py-2 pr-4 font-medium">Makes</th>
                     <th className="py-2 font-medium">Last signed in</th>
@@ -83,6 +84,16 @@ export default async function TeamSuppliersPage() {
                           <span className="mt-1.5 block h-1 w-24 overflow-hidden rounded bg-bg-subtle">
                             <span className="block h-full bg-accent" style={{ width: `${(c.done / c.total) * 100}%` }} />
                           </span>
+                        </td>
+                        <td className="py-3 pr-4">
+                          {a.agreement?.version === AGREEMENT_VERSION ? (
+                            <>
+                              <span className="code-text font-semibold">{a.agreement.initials}</span> <span className="text-fg-muted">{a.agreement.name}</span>
+                              <p className="text-xs text-fg-subtle">{day(a.agreement.acceptedAt)}</p>
+                            </>
+                          ) : (
+                            <span className="text-fg-subtle">{a.agreement ? "Older version" : "Not yet"}</span>
+                          )}
                         </td>
                         <td className={`tabular py-3 pr-4 ${waiting ? "font-semibold text-accent" : "text-fg-subtle"}`}>{waiting || "–"}</td>
                         <td className="py-3 pr-4 text-fg-muted">{a.categories.map((id) => catName.get(id) ?? id).join(", ") || "–"}</td>

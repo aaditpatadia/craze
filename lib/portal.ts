@@ -1,3 +1,5 @@
+import { COMPANY } from "./config";
+
 /**
  * Supplier portal: types, the onboarding checklist and labels. Shared by the browser and the
  * server; the functions that read and write the store are in portal-server.ts.
@@ -202,7 +204,33 @@ export type SupplierProfile = {
   customers?: string;
 };
 
-export const AGREEMENT_VERSION = "2026-11-28";
+export const AGREEMENT_VERSION = "2026-11-30";
+
+const FOUNDERS = COMPANY.founders.join(" and ");
+
+/** The statements a supplier ticks to accept the terms. The exact wording is stored with each acceptance. */
+export const TERMS_STATEMENTS = [
+  `I have read and agree to the Timule supplier terms (version ${AGREEMENT_VERSION}) and the privacy notice, and I am authorised to accept them for the company named above.`,
+  `I understand that Timule is an early-stage startup run by ${FOUNDERS}${COMPANY.incorporated ? "" : ", not yet incorporated,"} and that these terms pass to the company they incorporate, or to an investor-backed successor or buyer of the business. Timule may name our company as a supplier to investors, programmes and the industry, and show our documents in due diligence under confidentiality, as section 2 of the terms describes.`,
+  `Everything we submit in this portal will be true and complete to the best of our knowledge, and we will tell Timule when it changes.`,
+];
+
+/** The record of a supplier accepting the terms: who, for which company, their initials as signature, and when. */
+export type Agreement = {
+  version: string;
+  acceptedAt: string;
+  name: string;
+  title: string;
+  /** The company they accepted for, as they typed it. Older records may not have it. */
+  company?: string;
+  /** Typed initials, their electronic signature. Older records may not have them. */
+  initials?: string;
+  email: string;
+  /** The address the acceptance came from, as evidence. */
+  ip?: string;
+  /** The exact statements they ticked. */
+  statements?: string[];
+};
 
 export type SupplierAccount = {
   id: string;
@@ -217,7 +245,7 @@ export type SupplierAccount = {
   /** Team only: never shown to the supplier. */
   notes?: string;
   profile?: SupplierProfile;
-  agreement?: { version: string; acceptedAt: string; name: string; title: string; email: string };
+  agreement?: Agreement;
   requests: TeamRequest[];
   history: { at: string; by: string; what: string }[];
   createdAt: string;

@@ -5,7 +5,8 @@ import { Container, PageHeader, Prose } from "@/components/ui/Layout";
 import { COMPANY, SITE } from "@/lib/config";
 import { AGREEMENT_VERSION } from "@/lib/portal";
 
-const EFFECTIVE = "28 November 2026";
+const EFFECTIVE = "30 November 2026";
+const FOUNDERS = COMPANY.founders.join(" and ");
 const NAME = COMPANY.legalName;
 const Mail = ({ subject }: { subject?: string }) => (
   <a href={`mailto:${SITE.contactEmail}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`}>{SITE.contactEmail}</a>
@@ -16,7 +17,7 @@ const DISPUTES = (
   <>
     <p>
       These terms are governed by the laws of India. The parties will first try to settle any dispute by good-faith discussion between senior people for 30 days. A dispute not settled that
-      way is referred to arbitration by a sole arbitrator appointed by agreement under the Arbitration and Conciliation Act, 1996. The seat of arbitration is {COMPANY.city ? COMPANY.city : <>the city of {NAME}&apos;s registered office</>}, the language is English, and the award is final and binding. Subject to that, the courts at that city have exclusive jurisdiction, including for urgent interim relief.
+      way is referred to arbitration by a sole arbitrator appointed by agreement under the Arbitration and Conciliation Act, 1996. The seat of arbitration is {COMPANY.city ? COMPANY.city : <>the city in India where Timule has its principal place of business</>}, the language is English, and the award is final and binding. Subject to that, the courts at that city have exclusive jurisdiction, including for urgent interim relief.
     </p>
   </>
 );
@@ -145,22 +146,74 @@ const DOCS = {
     body: (
       <>
         <p>
-          Version <strong>{AGREEMENT_VERSION}</strong>. These terms apply between {NAME} (&quot;Timule&quot;, &quot;we&quot;) and every company that supplies or applies to supply us
-          (&quot;supplier&quot;, &quot;you&quot;). You accept them in the supplier portal, by a person authorised to bind your company, and they apply to every purchase order (TMP) we send
-          you. A signed quality or supply agreement, or the purchase order itself, overrides them where it says something different.
+          Version <strong>{AGREEMENT_VERSION}</strong>. These terms are between {FOUNDERS}, who run Timule (&quot;Timule&quot;, &quot;we&quot;, &quot;us&quot;), and every company that
+          supplies or applies to supply us (&quot;supplier&quot;, &quot;you&quot;). You accept them in the supplier portal, by a person authorised to bind your company, by typing your name,
+          title, company and initials and ticking the boxes. They apply to every purchase order (TMP) we send you. A signed quality or supply agreement, or the purchase order itself, overrides
+          them where it says something different.
         </p>
 
-        <h2>1. Applying, onboarding and the portal</h2>
+        <h2>1. Who we are</h2>
+        <ul>
+          <li>Timule is an early-stage startup founded by {FOUNDERS}. {COMPANY.incorporated ? <>It is run by {NAME}.</> : <>It is not yet incorporated as a company. Until it is, Timule is run by {FOUNDERS} in their own names, and they are the party to these terms.</>}</li>
+          <li>You are dealing with Timule, not with any other business either founder is involved in, unless we tell you so in writing.</li>
+          <li>Write to us at <Mail /> for anything about these terms. Notices are given by email to the addresses on your portal account, and to <Mail /> for Timule.</li>
+        </ul>
+
+        <h2>2. Timule is a startup: what that means for you</h2>
+        <p>We want you to know from the start how a young company can change, and what happens to our relationship and your information when it does.</p>
+        <ul>
+          <li>
+            <strong>Incorporation.</strong> We intend to incorporate Timule as a company in India. When we do, these terms, every accepted purchase order, your portal account, your documents and
+            records, and our rights and duties under them pass to that company. You agree to this transfer now, and we will tell you by email when it happens. Nothing you have already accepted
+            changes because of it.
+          </li>
+          <li>
+            <strong>Raising money.</strong> We are raising, and will keep raising, money from investors, and may apply for grants, loans, accelerators, incubators and government schemes. For that we
+            may tell investors, prospective investors, lenders, those programmes and our professional advisers (lawyers, accountants, auditors) that your company supplies or is onboarding
+            with Timule: your company name, city, TMS code, what you make, your capacity, your onboarding status and the evidence recorded against your TMS code. In due diligence we may show
+            them your documents, only under a confidentiality obligation (a written confidentiality agreement or a professional duty of confidence). We never share your prices, your
+            people&apos;s personal details beyond the name of your contact, or your build sheets with them.
+          </li>
+          <li>
+            <strong>Naming you in the industry.</strong> We may say that your company is a Timule supplier, by name, in pitch decks, applications, partner and buyer conversations, press and
+            industry events, and on our website. On parts, quotations and orders, buyers still see your TMS code, not your name. We use your logo only with your written permission. If you do not
+            want to be named, write to us: we stop new uses within 14 days, though we cannot recall material already shared.
+          </li>
+          <li>
+            <strong>Investment, merger or sale.</strong> If Timule takes on investors, merges, is bought, or sells its business or brand, these terms and your records may pass to the new
+            owner or successor, who must keep the same protections for your information. The founders may also change: if either founder leaves, the other founder or the company continues
+            these terms.
+          </li>
+          <li>
+            <strong>No promise of orders.</strong> Onboarding, qualification and any forecasts we share are not a commitment to buy. Only an accepted purchase order (TMP) commits us. As a startup
+            we may open, pause or close part categories, change our plans or the portal, and change how we work with makers, and we will tell you before it affects an order already accepted.
+          </li>
+          <li>
+            <strong>If Timule stops.</strong> If we wind up the business, we will tell you, pay for accepted purchase orders delivered to the terms, and return or delete your documents, keeping
+            only what the law requires us to keep. We will not sell your information except to a successor of the business under these same terms.
+          </li>
+          <li>
+            <strong>Not exclusive.</strong> You remain free to make and sell your own products to anyone, subject only to the confidentiality and non-circumvention terms below. These terms do not
+            make either of us the other&apos;s partner, agent or employer.
+          </li>
+          <li>
+            <strong>Your signature.</strong> Typing your name, title, company and initials and ticking the boxes in the portal is your electronic signature and acceptance of these terms, made
+            under the Information Technology Act, 2000 and the Indian Contract Act, 1872. We record what you typed, the version you accepted, the date and time, the Google account you used and
+            the internet address the acceptance came from, and we show the record in your portal.
+          </li>
+        </ul>
+
+        <h2>3. Applying, onboarding and the portal</h2>
         <ul>
           <li>Applying (TMA) or being invited to the portal is free and does not oblige either side to place or accept orders.</li>
-          <li>You get a supplier code (TMS). Buyers see your TMS code and the evidence recorded against it, never your company name, documents, people or prices.</li>
+          <li>You get a supplier code (TMS). On parts, quotations and orders, buyers see your TMS code and the evidence recorded against it, never your documents, people or prices. Section 2 says when we may name your company.</li>
           <li>Portal access is personal to the Google accounts we have invited. Keep them secure, do not share them, and tell us at once if you think an account has been misused. You are responsible for what is submitted from your accounts.</li>
           <li>Everything you submit, including registrations, certificates, photos, test records, origin declarations and sample details, must be true, current and complete. Tell us within 7 days if a certificate is withdrawn, expires or changes.</li>
           <li>Photos and videos must show your own premises, equipment and products. Avoid showing people&apos;s faces; where a person can be identified, you confirm that they agreed to it.</li>
           <li>We qualify you for specific TM codes from documents, samples and, where needed, a visit to your site. Qualification can be limited, paused or withdrawn if the evidence no longer supports it.</li>
         </ul>
 
-        <h2>2. Building to the sheet</h2>
+        <h2>4. Building to the sheet</h2>
         <ul>
           <li>Build every unit exactly to the build sheet and revision named on the purchase order.</li>
           <li>Do not change materials, sub-suppliers, processes, tooling, firmware or the place of manufacture for a qualified code without our written approval, requested at least 30 days in advance. An unapproved change is a breach even if the parts still pass.</li>
@@ -168,20 +221,20 @@ const DOCS = {
           <li>Mark every unit and carton with the TM code, batch number and our TMP number. Do not add your own brand unless the order asks for it.</li>
         </ul>
 
-        <h2>3. Testing, records and traceability</h2>
+        <h2>5. Testing, records and traceability</h2>
         <ul>
           <li>Test every batch against the acceptance bands on the build sheet before dispatch, with calibrated instruments, and send the batch test record with each shipment.</li>
           <li>Keep production and test records, calibration certificates and material traceability for each batch for at least 5 years, and let us see them on request.</li>
           <li>We may visit or audit your site, and witness tests, on 5 working days&apos; notice, or sooner after a serious quality problem.</li>
         </ul>
 
-        <h2>4. Honest origin</h2>
+        <h2>6. Honest origin</h2>
         <ul>
           <li>Declare the origin of key materials and parts truthfully. &quot;Unknown&quot; is an acceptable answer. A wrong one is not.</li>
           <li>Our buyers rely on these declarations, including for government tenders under the Public Procurement (Preference to Make in India) Order. A false or careless declaration is a material breach: we may end our relationship at once, and you will compensate us for the losses it causes, including claims by buyers.</li>
         </ul>
 
-        <h2>5. Acceptance, non-conformity and complaints</h2>
+        <h2>7. Acceptance, non-conformity and complaints</h2>
         <ul>
           <li>We inspect against the acceptance bands. Units outside any band are rejected.</li>
           <li>For rejected units, or units that fail at a buyer during the warranty period because of your workmanship, materials or a breach of the build sheet, you will at your cost and at our choice replace, rework or credit them, and pay the reasonable costs of return freight, sorting and re-inspection.</li>
@@ -189,7 +242,7 @@ const DOCS = {
           <li>Inspection and test results, complaints and on-time delivery are recorded against your TMS code and used when we allocate orders.</li>
         </ul>
 
-        <h2>6. Orders, delivery and payment</h2>
+        <h2>8. Orders, delivery and payment</h2>
         <ul>
           <li>We order by purchase order (TMP) stating the codes, quantities, prices, delivery date and payment terms. Confirm or decline within 2 working days.</li>
           <li>Tell us at once if a delivery date is at risk. Repeated late deliveries may reduce future allocations.</li>
@@ -197,20 +250,21 @@ const DOCS = {
           <li>Risk passes to us on delivery to the address on the purchase order. Title passes on delivery, free of any claim.</li>
         </ul>
 
-        <h2>7. Buyers and non-circumvention</h2>
+        <h2>9. Buyers and non-circumvention</h2>
         <ul>
           <li>Buyers who come to you through Timule for parts made to Timule codes are served through Timule for 24 months from your first order with us. Do not quote or sell to them directly, or through another party, in that time.</li>
           <li>Do not contact our buyers about Timule orders except through us.</li>
         </ul>
 
-        <h2>8. Confidentiality and intellectual property</h2>
+        <h2>10. Confidentiality and intellectual property</h2>
         <ul>
           <li>Build sheets, drawings, 3D models, test methods, TM codes, prices, buyer details and anything else we share are confidential. Use them only to supply Timule, share them only with your staff who need them, and keep them confidential during our relationship and for 5 years after it.</li>
-          <li>Timule owns its build sheets, codes, drawings and any improvement made to them for us. You keep the intellectual property you brought to the relationship, and you grant us the right to use your submitted documents and test results to qualify you, to answer buyers and auditors, and to publish anonymised evidence under your TMS code.</li>
+          <li>Timule owns its build sheets, codes, drawings and any improvement made to them for us. You keep the intellectual property you brought to the relationship, and you grant us the right to use your submitted documents and test results to qualify you, to answer buyers and auditors, to publish anonymised evidence under your TMS code, and as section 2 describes.</li>
+          <li>We keep your documents, prices and your people&apos;s details confidential, protect them as our privacy notice describes, and share them only as these terms allow.</li>
           <li>You confirm that what you supply does not infringe anyone else&apos;s intellectual property.</li>
         </ul>
 
-        <h2>9. Ethics, law and safety</h2>
+        <h2>11. Ethics, law and safety</h2>
         <ul>
           <li>Comply with all applicable laws, including labour, minimum wage, health and safety, environmental and tax laws. No child, forced or bonded labour.</li>
           <li>No bribes or improper payments to anyone, including Timule&apos;s people, in line with the Prevention of Corruption Act, 1988. Report any request for one to <Mail subject="Ethics" />.</li>
@@ -218,27 +272,27 @@ const DOCS = {
           <li>Handle any personal data we share only for our orders and protect it as the Digital Personal Data Protection Act, 2023 requires.</li>
         </ul>
 
-        <h2>10. Liability</h2>
+        <h2>12. Liability</h2>
         <ul>
           <li>You will compensate Timule for losses caused by defective parts, a breach of these terms, an infringement of intellectual property, or a false declaration, including reasonable claims by our buyers.</li>
           <li>Our total liability to you under any purchase order is limited to the price of that order. Neither party is liable for indirect or consequential loss, or loss of profit, except for breach of confidentiality, non-circumvention or a false declaration.</li>
           <li>Nothing limits liability for death or personal injury caused by negligence, for fraud, or where the law does not allow it.</li>
         </ul>
 
-        <h2>11. Ending the relationship</h2>
+        <h2>13. Ending the relationship</h2>
         <ul>
           <li>Either side may stop working together on 30 days&apos; written notice. Purchase orders already accepted are completed unless we agree otherwise.</li>
           <li>We may pause your portal account or end the relationship at once for a false declaration, an unapproved change, counterfeit parts, an ethics breach, or repeated serious quality failures.</li>
-          <li>When it ends, return or destroy our confidential material on request. Sections 3 (records), 4, 5, 7, 8 and 10 continue to apply.</li>
+          <li>When it ends, return or destroy our confidential material on request. Sections 2, 5 (records), 6, 7, 9, 10 and 12 continue to apply.</li>
         </ul>
 
-        <h2>12. Changes to these terms</h2>
+        <h2>14. Changes to these terms</h2>
         <p>
           We may update these terms. The portal asks you to accept each new version before you submit again; purchase orders already accepted stay under the version in force when they were
           accepted.
         </p>
 
-        <h2>13. Law and disputes</h2>
+        <h2>15. Law and disputes</h2>
         {DISPUTES}
       </>
     ),
@@ -251,8 +305,13 @@ const DOCS = {
       <>
         <h2>1. Who we are</h2>
         <p>
-          {NAME} (&quot;Timule&quot;, &quot;we&quot;) runs timule.com and is the data fiduciary for the personal data described here under the Digital Personal Data Protection Act, 2023
+          Timule is an early-stage startup founded by {FOUNDERS}. {COMPANY.incorporated ? <>It is run by {NAME}.</> : <>It is not yet incorporated as a company, so until it is, {FOUNDERS} run Timule in their own names.</>}{" "}
+          They (&quot;Timule&quot;, &quot;we&quot;) run timule.com and are the data fiduciary for the personal data described here under the Digital Personal Data Protection Act, 2023
           (&quot;DPDP Act&quot;). We supply components to businesses, so most of the data we hold is about people at companies: buyers, suppliers and investors.
+        </p>
+        <p>
+          When Timule is incorporated, the company becomes the data fiduciary for all of this data and keeps the same protections. We will update this notice and tell portal users when it
+          happens.
         </p>
 
         <h2>2. What we collect, and why</h2>
@@ -270,8 +329,8 @@ const DOCS = {
           </li>
           <li>
             <strong>The supplier portal</strong>: when you sign in with Google we receive your name and email address, only to check that you were invited. We store your company profile,
-            registrations, certificates, factory and product photos and videos, test records, origin declarations, sample shipments, the name and title of the person who accepted our supplier
-            terms, and a record of activity on the account. Used to qualify you, manage orders and quality, and meet our legal obligations.
+            registrations, certificates, factory and product photos and videos, test records, origin declarations, sample shipments, the name, title, company and initials of the person who accepted our supplier
+            terms with the date, time, Google account and internet address of that acceptance, and a record of activity on the account. Used to qualify you, manage orders and quality, and meet our legal obligations.
           </li>
           <li>
             <strong>Investor enquiries</strong> (TMF): name, email, firm and message. Used to reply.
@@ -296,15 +355,30 @@ const DOCS = {
 
         <h2>3. Who processes it for us</h2>
         <ul>
-          <li>Vercel Inc. (United States): hosting of the site and storage of records and uploaded files.</li>
+          <li>Vercel Inc. (United States): hosting of the site. Supplier records and uploaded files are stored in Vercel&apos;s Mumbai, India region.</li>
           <li>Formspree (United States): delivery of form submissions to our inbox by email.</li>
           <li>Google LLC (United States): sign-in for the supplier portal. Google&apos;s own privacy policy applies to your Google account.</li>
           <li>Our email provider, for correspondence you start with us.</li>
         </ul>
         <p>
           These providers act on our instructions and are bound to protect the data. Using them means your data may be processed outside India, which the DPDP Act permits except to countries the
-          Government of India restricts. We share data with others only where the law requires it, to protect our rights, or with a buyer of our business under the same protections.
+          Government of India restricts. We also share data in these cases:
         </p>
+        <ul>
+          <li>
+            <strong>Raising money.</strong> Timule is raising money. Investors, prospective investors, lenders, grant bodies, accelerators and our professional advisers may see supplier and
+            buyer company names, what they make or buy, and, in due diligence, supplier documents, only under a duty of confidence. We do not give them personal contact details beyond a
+            company&apos;s main contact name, and never sell personal data.
+          </li>
+          <li>
+            <strong>Naming suppliers.</strong> As the supplier terms allow, we may name a supplier company as a Timule supplier in our materials and on our website. Ask us to stop at any time.
+          </li>
+          <li>
+            <strong>Incorporation, investment, merger or sale.</strong> The data passes to the company we incorporate, and may pass to an investor-backed successor or a buyer of our business,
+            under the same protections.
+          </li>
+          <li>Where the law requires it, or to protect our rights or someone&apos;s safety.</li>
+        </ul>
 
         <h2>4. How long we keep it</h2>
         <ul>
@@ -319,7 +393,7 @@ const DOCS = {
 
         <h2>5. How we protect it</h2>
         <ul>
-          <li>The whole site is served over HTTPS with HSTS. Uploaded files are stored at long random addresses that are never linked from the site, and are shown only through a page that checks who is signed in.</li>
+          <li>The whole site is served over HTTPS with HSTS. Uploaded files are kept in private storage that cannot be opened by its address, and are shown only through our own server after it checks who is signed in. A supplier sees only their own files.</li>
           <li>The team area and the supplier portal need a sign-in. Session cookies are signed, HttpOnly and Secure. Team passwords are stored only as salted scrypt hashes.</li>
           <li>Access to personal data is limited to the Timule team members who need it. Forms are protected against automated abuse and cross-site requests.</li>
           <li>If a personal data breach occurs, we will inform the Data Protection Board of India and the people affected as the DPDP Act requires.</li>
@@ -341,7 +415,7 @@ const DOCS = {
 
         <h2>7. Grievance officer</h2>
         <p>
-          Aadit Patadia, Co-founder, {NAME}. Email: <Mail subject="Grievance" />. We acknowledge grievances within 48 hours and resolve them within 30 days.
+          Aadit Patadia, Co-founder, Timule. Email: <Mail subject="Grievance" />. We acknowledge grievances within 48 hours and resolve them within 30 days.
         </p>
 
         <h2>8. Children</h2>

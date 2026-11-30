@@ -88,7 +88,7 @@ export default function SupplierJoinPage() {
             </ol>
             <p className="mt-8 flex gap-2 text-sm text-fg-subtle">
               <Icon name="info" size={16} className="mt-0.5 shrink-0" />
-              Applying is free and commits you to nothing. Buyers never see your name, and we never publish your claims or documents without your agreement.
+              Applying is free and commits you to nothing. On parts and quotes buyers see only your supplier code, and we never publish your documents.
             </p>
           </aside>
         </Container>

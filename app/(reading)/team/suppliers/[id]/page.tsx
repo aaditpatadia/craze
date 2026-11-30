@@ -168,16 +168,34 @@ export default async function TeamSupplierPage({ params, searchParams }: { param
               ) : (
                 <p className="mt-2 text-sm text-fg-muted">Not filled in yet.</p>
               )}
-              <p className="mt-4 border-t border-line pt-3 text-sm">
+              <div className="mt-4 border-t border-line pt-3 text-sm">
                 {a.agreement ? (
                   <>
-                    Terms {a.agreement.version} accepted by {a.agreement.name}, {a.agreement.title}, on {when(a.agreement.acceptedAt)} ({a.agreement.email})
-                    {a.agreement.version !== AGREEMENT_VERSION ? <span className="block text-danger">Older version: they need to accept {AGREEMENT_VERSION}.</span> : null}
+                    <span className="block font-medium">Signed agreement</span>
+                    <span className="mt-1 block">
+                      Terms {a.agreement.version} accepted by {a.agreement.name}, {a.agreement.title}
+                      {a.agreement.company ? <>, for {a.agreement.company}</> : null}, on {when(a.agreement.acceptedAt)}
+                    </span>
+                    <span className="mt-1 block text-fg-muted">
+                      Initials: <span className="code-text font-semibold text-fg">{a.agreement.initials ?? "none (older version)"}</span> · {a.agreement.email}
+                      {a.agreement.ip ? <> · from {a.agreement.ip}</> : null}
+                    </span>
+                    {a.agreement.statements?.length ? (
+                      <details className="mt-2">
+                        <summary className="cursor-pointer text-accent">What they ticked</summary>
+                        <ul className="mt-2 list-disc space-y-1 pl-5 text-fg-muted">
+                          {a.agreement.statements.map((t) => (
+                            <li key={t}>{t}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : null}
+                    {a.agreement.version !== AGREEMENT_VERSION ? <span className="mt-1 block text-danger">Older version: the portal asks them to sign {AGREEMENT_VERSION} when they next sign in.</span> : null}
                   </>
                 ) : (
-                  <span className="text-fg-muted">Supplier terms not accepted yet.</span>
+                  <span className="text-fg-muted">Supplier terms not signed yet. The portal asks them to sign before anything else.</span>
                 )}
-              </p>
+              </div>
             </section>
 
             <section className="rounded-xl border border-line p-5">
