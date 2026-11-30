@@ -35,7 +35,7 @@ export const COMPANY = {
   /** Registered address lines. Empty until the company is registered. */
   address: [] as string[],
   /** City for the seat of arbitration and the courts named in every contract on the legal pages. */
-  city: process.env.NEXT_PUBLIC_COMPANY_CITY ?? "",
+  city: process.env.NEXT_PUBLIC_COMPANY_CITY ?? "Mumbai",
   /** State of registration, for GST place of supply. */
   state: process.env.NEXT_PUBLIC_COMPANY_STATE ?? "",
   gstin: process.env.NEXT_PUBLIC_GSTIN ?? null,
