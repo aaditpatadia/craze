@@ -26,7 +26,7 @@ const ERRORS: Record<string, string> = {
 const INSIDE = [
   ["Your onboarding checklist", "See what is done, what is waiting for review and what is still needed."],
   ["Submit documents and proof", "Certificates, factory photos, product photos, test videos and reports, origin declarations."],
-  ["Record sample shipments", "Each shipment gets a TMX code to write on the parcel."],
+  ["Book on-site test visits", "Our engineer tests your batch on your floor. Each visit gets a TMX code."],
   ["Reviews and requests", "Every decision and note from the Timule team, and anything we ask you for."],
 ];
 

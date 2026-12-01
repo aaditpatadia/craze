@@ -119,17 +119,17 @@ export const SUBMISSION_KINDS = [
   },
   {
     id: "sample",
-    label: "Sample shipment",
-    short: "Samples",
-    hint: "Samples sent to Timule for testing. Each shipment gets a TMX code: write it on the parcel.",
+    label: "On-site test visit",
+    short: "Test visit",
+    hint: "Book the day our engineer comes to your factory to test a finished batch. We bring our own calibrated instruments, pick the units at random, test them on your floor and label the ones that pass. Each visit gets a TMX code.",
     required: true,
-    files: "Upload a photo of the packed samples and the courier receipt.",
+    files: "Optional: a photo of the finished batch or your own test records for it.",
     minFiles: 0,
     fields: [
-      { id: "items", label: "What is in the parcel", placeholder: "Use Add above, or type it yourself, like: BLDC motors × 5", long: true, required: true },
-      { id: "courier", label: "Courier", placeholder: "Blue Dart" },
-      { id: "tracking", label: "Tracking number" },
-      { id: "sentOn", label: "Sent on", placeholder: "2026-12-02" },
+      { id: "items", label: "What will be ready to test", placeholder: "Use Add above, or type it yourself, like: BLDC motors × 200", long: true, required: true },
+      { id: "readyOn", label: "Batch ready from", placeholder: "2026-12-10", required: true },
+      { id: "contact", label: "Who meets our engineer", placeholder: "Name and phone" },
+      { id: "batch", label: "Your batch number", placeholder: "B2612-01" },
     ],
   },
   {
@@ -161,7 +161,7 @@ export const reviewLabel = (id: string) => REVIEW_STATES.find((r) => r.id === id
 
 export type PortalSubmission = {
   id: string;
-  /** TMD for documents, TMX for sample shipments. */
+  /** TMD for documents, TMX for on-site test visits. */
   ref: string;
   supplierId: string;
   supplierCode: string;
@@ -206,7 +206,7 @@ export type SupplierProfile = {
   customers?: string;
 };
 
-export const AGREEMENT_VERSION = "2026-11-30";
+export const AGREEMENT_VERSION = "2026-12-01";
 
 const FOUNDERS = COMPANY.founders.join(" and ");
 

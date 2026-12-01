@@ -90,20 +90,24 @@ export default function MethodologyPage() {
           <h2 id="batch" className="scroll-mt-24">Batch-to-batch testing</h2>
           <p>
             Evidence records describe a part. Batch testing is what happens to every order before it ships, so that each delivery is as good as the part we
-            described:
+            described. We do it at the maker&apos;s factory, not in a lab of our own: our engineer goes to the floor with Timule&apos;s calibrated instruments, so
+            parts are tested where they are made and ship straight to you.
           </p>
           <ul>
             <li>
-              <strong>Every unit.</strong> The checks on the build sheet that apply to every unit, such as KV and phase resistance for a motor or a power-on and
+              <strong>Every unit.</strong> Run by our engineer, not the maker: the checks on the build sheet that apply to every unit, such as KV and phase resistance for a motor or a power-on and
               function test for an ESC, logged by serial number.
             </li>
             <li>
-              <strong>Every batch.</strong> Samples from each batch are measured and compared with the previous batch, so drift between batches is caught
-              before dispatch.
+              <strong>Units we pick.</strong> We choose units at random from the finished batch for the full tests, record them on video and compare them with
+              the previous batch, so drift between batches is caught before dispatch. The maker never picks what we test.
             </li>
             <li>
-              <strong>Graded against the code.</strong> A part ships only if it falls inside every acceptance band on its TM code. Anything outside is rejected
-              and returned to the maker, never sold as a lower grade.
+              <strong>Labelled by us.</strong> A part ships only if it falls inside every acceptance band on its TM code. Our engineer then applies a serialised,
+              tamper-evident Timule label and seals the cartons. Anything outside is rejected and stays with the maker, never sold as a lower grade.
+            </li>
+            <li>
+              <strong>Re-checked.</strong> We re-check labelled stock at the maker without notice and send random units to an independent lab.
             </li>
             <li>
               <strong>Recorded.</strong> The batch number, test results and origin declarations go with the delivery and are filed under the code.

@@ -5,7 +5,7 @@ import { Container, PageHeader, Prose } from "@/components/ui/Layout";
 import { COMPANY, SITE } from "@/lib/config";
 import { AGREEMENT_VERSION } from "@/lib/portal";
 
-const EFFECTIVE = "30 November 2026";
+const EFFECTIVE = "1 December 2026";
 const FOUNDERS = COMPANY.founders.join(" and ");
 const NAME = COMPANY.legalName;
 const Mail = ({ subject }: { subject?: string }) => (
@@ -65,6 +65,7 @@ const DOCS = {
           <li>Delivery dates are our best estimate. We tell you promptly about any delay. If a confirmed date slips by more than 30 days for reasons within our control, you may cancel the delayed lines and receive a full refund of any amount paid for them.</li>
           <li>Risk passes to you on delivery. Ownership passes to you when we receive full payment for the parts.</li>
           <li>Each delivery carries a delivery note with the TM codes, quantities and batch numbers. Batch test records and origin declarations are sent with the delivery or made available on request.</li>
+          <li>Every unit we release carries a serialised, tamper-evident Timule TM label applied by our engineer, and ships in cartons we sealed at the maker&apos;s factory. A unit whose label or carton seal is missing or broken was not released by us: report it through the complaint form before using it.</li>
         </ul>
 
         <h2>6. Inspection and acceptance</h2>
@@ -76,8 +77,10 @@ const DOCS = {
 
         <h2>7. Batch testing</h2>
         <p>
-          Every batch is tested against the acceptance bands on the build sheet before it leaves us, and only parts inside every band are released. The test record is filed under the TM code
-          and batch. This is how we work; it does not replace your own incoming inspection where your quality system requires one.
+          Every batch is tested by Timule at the maker&apos;s factory before it ships. Our engineer brings Timule&apos;s own calibrated instruments, runs the quick checks on the build sheet on every
+          unit, picks units at random from the finished batch for the full tests, and records the tests on video. Only parts inside every acceptance band are labelled and released; the batch then
+          ships to you directly from the maker in cartons we sealed. We also re-check labelled stock without notice and send random units to an independent lab. The test record is filed under the TM
+          code and batch. This is how we work; it does not replace your own incoming inspection where your quality system requires one.
         </p>
 
         <h2>8. Warranty</h2>
@@ -208,9 +211,9 @@ const DOCS = {
           <li>Applying (TMA) or being invited to the portal is free and does not oblige either side to place or accept orders.</li>
           <li>You get a supplier code (TMS). On parts, quotations and orders, buyers see your TMS code and the evidence recorded against it, never your documents, people or prices. Section 2 says when we may name your company.</li>
           <li>Portal access is personal to the Google accounts we have invited. Keep them secure, do not share them, and tell us at once if you think an account has been misused. You are responsible for what is submitted from your accounts.</li>
-          <li>Everything you submit, including registrations, certificates, photos, test records, origin declarations and sample details, must be true, current and complete. Tell us within 7 days if a certificate is withdrawn, expires or changes.</li>
+          <li>Everything you submit, including registrations, certificates, photos, test records, origin declarations and test visit details, must be true, current and complete. Tell us within 7 days if a certificate is withdrawn, expires or changes.</li>
           <li>Photos and videos must show your own premises, equipment and products. Avoid showing people&apos;s faces; where a person can be identified, you confirm that they agreed to it.</li>
-          <li>We qualify you for specific TM codes from documents, samples and, where needed, a visit to your site. Qualification can be limited, paused or withdrawn if the evidence no longer supports it.</li>
+          <li>We qualify you for specific TM codes from your documents and from tests our engineer carries out at your site. Qualification can be limited, paused or withdrawn if the evidence no longer supports it.</li>
         </ul>
 
         <h2>4. Building to the sheet</h2>
@@ -218,14 +221,20 @@ const DOCS = {
           <li>Build every unit exactly to the build sheet and revision named on the purchase order.</li>
           <li>Do not change materials, sub-suppliers, processes, tooling, firmware or the place of manufacture for a qualified code without our written approval, requested at least 30 days in advance. An unapproved change is a breach even if the parts still pass.</li>
           <li>Use only new, genuine components from authorised sources. Counterfeit, recycled or re-marked components are never acceptable.</li>
-          <li>Mark every unit and carton with the TM code, batch number and our TMP number. Do not add your own brand unless the order asks for it.</li>
+          <li>Only Timule applies TM code labels and carton seals. Our engineer labels each unit that passes with a serialised, tamper-evident TM label and seals the cartons. Do not make, copy, move, remove or apply TM labels or seals yourself, and do not add your own brand unless the order asks for it. A unit whose label is missing, damaged or moved is treated as not released.</li>
         </ul>
 
         <h2>5. Testing, records and traceability</h2>
         <ul>
-          <li>Test every batch against the acceptance bands on the build sheet before dispatch, with calibrated instruments, and send the batch test record with each shipment.</li>
+          <li>Test every batch yourself against the acceptance bands on the build sheet, with calibrated instruments, and keep the record.</li>
+          <li><strong>We test at your factory.</strong> Before any batch is released, our engineer, or a tester we appoint, tests it on your premises with Timule&apos;s own calibrated instruments. Book the visit in the portal (TMX) when the finished batch is ready, and give us safe access to the batch, a working area, power and your production and test records during working hours.</li>
+          <li><strong>We choose the units.</strong> Every unit gets the quick checks on the build sheet. Units for the full tests are chosen by us at random from the finished batch. Once a batch is presented, do not pre-select, swap, rework or remove units without our engineer&apos;s agreement.</li>
+          <li>We may photograph and video the tests, the set-up, the batch and the labels. These records are test evidence, stored privately and kept confidential like everything else under these terms.</li>
+          <li>After release, ship the labelled batch in the sealed cartons directly to the address we give you, without opening them.</li>
+          <li>We may re-check labelled stock at your site without notice, and send units chosen at random to an independent lab. Units used up in testing are counted as part of the order at the agreed price, up to the number the build sheet or purchase order states.</li>
+          <li>If a batch is not ready on the booked day, or fails, we may charge the reasonable cost of the repeat visit.</li>
           <li>Keep production and test records, calibration certificates and material traceability for each batch for at least 5 years, and let us see them on request.</li>
-          <li>We may visit or audit your site, and witness tests, on 5 working days&apos; notice, or sooner after a serious quality problem.</li>
+          <li>Besides test visits, we may audit your site on 2 working days&apos; notice, or without notice after a serious quality problem or a suspected misuse of TM labels.</li>
         </ul>
 
         <h2>6. Honest origin</h2>
@@ -329,7 +338,7 @@ const DOCS = {
           </li>
           <li>
             <strong>The supplier portal</strong>: when you sign in with Google we receive your name and email address, only to check that you were invited. We store your company profile,
-            registrations, certificates, factory and product photos and videos, test records, origin declarations, sample shipments, the name, title, company and initials of the person who accepted our supplier
+            registrations, certificates, factory and product photos and videos, test records, origin declarations, test visit bookings, photos, videos and results of the tests we carry out at your site, the name, title, company and initials of the person who accepted our supplier
             terms with the date, time, Google account and internet address of that acceptance, and a record of activity on the account. Used to qualify you, manage orders and quality, and meet our legal obligations.
           </li>
           <li>

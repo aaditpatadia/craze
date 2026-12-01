@@ -99,7 +99,7 @@ export const CODE_DIRECTORY: DirectoryEntry[] = [
   { prefix: "TMS", example: "TMS-001", name: "Supplier code", issued: "When a maker is invited to the supplier portal. Never reused.", seen: "Everyone. Buyers see the TMS code, never the maker's name", group: "Suppliers", public: true },
   { prefix: "TMA", example: "TMA-261128-M2XD", name: "Supplier application", issued: "When a maker applies through the public form.", seen: "Applicant and team", group: "Suppliers", public: true },
   { prefix: "TMD", example: "TMD-261128-K3PW", name: "Supplier submission", issued: "Each document, photo set, test report or product a supplier submits in the portal.", seen: "That supplier and team", group: "Suppliers", public: true },
-  { prefix: "TMX", example: "TMX-261128-H8YC", name: "Sample shipment", issued: "When a supplier records samples sent to us for testing.", seen: "That supplier and team", group: "Suppliers", public: true },
+  { prefix: "TMX", example: "TMX-261128-H8YC", name: "On-site test visit", issued: "When a supplier books our engineer to test a finished batch at their factory.", seen: "That supplier and team", group: "Suppliers", public: true },
   { prefix: "TMP", example: "TMP-261128-4HZ8", name: "Purchase order", issued: "When we order from a supplier. Printed on their labels, invoice and delivery note.", seen: "That supplier and team", group: "Suppliers", public: true },
   { prefix: "TMF", example: "TMF-261128-2WNA", name: "Investor enquiry", issued: "When an investor writes through the investors page.", seen: "Team", group: "Company", public: false },
 ];

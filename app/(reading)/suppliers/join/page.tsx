@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 const why = [
   { icon: "code" as const, title: "One code, one sheet", body: "Every part has a TM code and a build sheet: values, acceptance bands, tests and documents. You quote against something exact." },
-  { icon: "document" as const, title: "Evidence instead of a pitch", body: "Your documents, our sample measurements and outside lab reports are shown to buyers as they are, with what was not checked." },
+  { icon: "document" as const, title: "Evidence instead of a pitch", body: "Your documents, the tests our engineer runs on your floor and outside lab reports are shown to buyers as they are, with what was not checked." },
   { icon: "cube" as const, title: "Your part, explained", body: "Each listing carries an exploded 3D view and a plain description of every internal part, so buyers understand what they are paying for." },
   { icon: "pin" as const, title: "Origin is an asset", body: "Defence and government buyers must show where parts come from. A maker who documents origin wins those orders." },
 ];
@@ -27,7 +27,7 @@ const steps = [
   "Apply: tick what you make or give your website, and attach your certificates.",
   "We send the build sheets and the documents we need first.",
   "You send datasheets and origin declarations. We record them as Tier 1 evidence.",
-  "You send a sample. We measure it against the sheet: Tier 2.",
+  "Our engineer visits your factory and tests your parts against the sheet with our own instruments: Tier 2. No parcels to post.",
   "Your evidence appears on the part page under your TMS supplier code, not your name. Buyers order from us by the TM code and we send you the order under the same code.",
 ];
 

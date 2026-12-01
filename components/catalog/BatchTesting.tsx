@@ -3,22 +3,22 @@ import { Icon } from "@/components/ui/Icon";
 import { Container, SectionHeading } from "@/components/ui/Layout";
 
 /** How every order batch is tested before it ships. One source for the wording used across the site. */
-export const BATCH_TITLE = "Our rule: every batch tested. Only parts that pass every grade ship.";
+export const BATCH_TITLE = "Our rule: every batch tested at the factory, by us. Only parts that pass every grade ship.";
 export const BATCH_LINE =
-  "From our first order, every batch is tested against the acceptance bands on the part's build sheet before it leaves us. Anything outside the bands is rejected, so you receive only top-grade parts. No batch has shipped yet: each test will appear in the live verification log the day it is done.";
+  "From our first order, our own engineer tests every batch on the maker's floor, with Timule's calibrated instruments, against the acceptance bands on the part's build sheet. Only units that pass get a Timule label and ship, straight from the maker in cartons we seal. No batch has shipped yet: each test will appear in the live verification log the day it is done.";
 
 const STEPS = [
   {
-    title: "Every unit",
-    body: "Electrical and functional checks on each unit, logged by serial number: KV and resistance for motors, power-on and function tests for electronics.",
+    title: "Every unit, on their floor",
+    body: "Our engineer runs the quick checks on each unit at the maker's factory, logged by serial number: KV and resistance for motors, power-on and function tests for electronics.",
   },
   {
-    title: "Every batch",
-    body: "Samples from each batch are measured and compared with the batch before, so drift between batches is caught before it reaches you.",
+    title: "Units we pick",
+    body: "We choose units at random from the finished batch for the full tests, on video, and compare them with the batch before. The maker never picks what we test.",
   },
   {
     title: "Graded, not averaged",
-    body: "Each part is graded against the bands on its TM code. Only parts inside every band ship. The rest go back to the maker.",
+    body: "Only parts inside every band get a serialised, tamper-evident Timule label. The rest stay with the maker. We re-check labelled stock without notice.",
   },
   {
     title: "On paper",
@@ -57,8 +57,8 @@ export function BatchTestingStrip() {
     <p className="flex items-start gap-3 rounded-xl border border-line bg-bg-subtle px-4 py-3 text-sm text-fg-muted">
       <Icon name="check" size={18} className="mt-0.5 shrink-0 text-accent" />
       <span>
-        <span className="font-medium text-fg">Batch-to-batch tested, from the first order.</span> Every batch will be checked against the part&apos;s build sheet
-        before it ships, and only top-grade parts that pass every band will reach you.{" "}
+        <span className="font-medium text-fg">Tested at the maker&apos;s factory, by us, from the first order.</span> Our engineer checks every batch against the
+        part&apos;s build sheet on the maker&apos;s floor, and only labelled parts that pass every band will reach you.{" "}
         <Link href="/methodology#batch" className="text-accent hover:underline">
           How we test
         </Link>

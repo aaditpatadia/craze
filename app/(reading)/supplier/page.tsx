@@ -25,9 +25,9 @@ const STATE = {
 const CODES = [
   ["TMS", "Your supplier code. Buyers see it, never your company name."],
   ["TMD", "Each document, photo set, test proof or product you submit."],
-  ["TMX", "Each sample shipment. Write it on the parcel."],
+  ["TMX", "Each on-site test visit by our engineer."],
   ["TMP", "Our purchase orders. Put it on your invoice, labels and delivery note."],
-  ["TM-…", "Part codes, like TM-MOT-6015-150-A. Mark every unit and carton with it."],
+  ["TM-…", "Part codes, like TM-MOT-6015-150-A. Our engineer labels each unit that passes. Never apply TM labels yourself."],
   ["TMC", "A customer complaint about a part you built. We work it through with you."],
 ];
 
@@ -183,7 +183,7 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-fg-muted">
             Pick what you are sending, tick the products it covers and add all the photos and files in one go. Photos should be recent, sharp and well lit; test proof must show the
-            readings. Every submission gets a TMD code (TMX for samples).
+            readings. Every submission gets a TMD code (TMX for test visits).
           </p>
           <div className="mt-6">
             <SubmitForm key={kind ?? "first"} sid={a.id} initialKind={kind} requests={a.requests} types={types} />
@@ -232,7 +232,8 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
               </h2>
               <ul className="mt-3 space-y-1.5 text-sm text-fg-muted">
                 <li>Build exactly to the build sheet. Tell us before you change anything.</li>
-                <li>Test every batch and keep the records for 5 years.</li>
+                <li>We test every batch at your factory and label the units that pass.</li>
+                <li>Keep your own test records for 5 years.</li>
                 <li>Declare origin honestly. &quot;Unknown&quot; is fine; a wrong answer is not.</li>
                 <li>Buyers we bring stay with Timule for 24 months.</li>
                 <li>Everything we share is confidential.</li>

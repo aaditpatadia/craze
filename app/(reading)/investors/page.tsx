@@ -54,7 +54,7 @@ const MODEL = [
 ];
 
 const NEXT = [
-  ["Now", "Product live at timule.com, with a public evidence log, letters of intent and buyer tracking built in. First 25 Indian drone makers identified and outreach starting. First three core motors going to measured samples."],
+  ["Now", "Product live at timule.com, with a public evidence log, letters of intent and buyer tracking built in. First 25 Indian drone makers identified and outreach starting. First three core motors going to on-site tests at the makers' factories."],
   ["90 days", "Letters of intent from the first buyers. First maker qualified to our Tier 2 checks. GST and DPIIT registration. iDEX application."],
   ["12 months", "Repeat orders on the top motor, ESC and propeller codes. Stock of the fastest movers. First robotics and data center buyers on actuators, server fans and power supplies."],
 ];
@@ -194,7 +194,7 @@ export default async function InvestorsPage() {
           </div>
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
             {[
-              ["Evidence, batch by batch", "From the first order, every batch tested and graded before it ships, with origin declarations to the material. The test data will grow with every order, and no directory can copy it."],
+              ["Evidence, batch by batch", "From the first order, every batch tested and graded by our own engineer on the maker's floor before it ships, labelled by us, with origin declarations to the material. The test data will grow with every order, and no directory can copy it."],
               ["The code system", "Once a TM code is on a buyer's drawings and purchase orders, switching costs them a requalification."],
               ["Two-sided trust", "Buyers trust one accountable seller; makers get orders without chasing dozens of small customers."],
               ["Engineers' tools", "The calculators and files put Timule parts into designs before procurement starts."],

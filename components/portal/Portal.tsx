@@ -159,7 +159,8 @@ const POINTS: [string, string][] = [
   ["Raising money", "We may tell investors, lenders and programmes that you supply or are onboarding with us, and show your documents in due diligence, only under confidentiality. Never your prices."],
   ["Naming you", "We may name your company as a Timule supplier in decks, press and on our site. Buyers ordering parts still see only your TMS code. Ask us to stop at any time."],
   ["No promise of orders", "Onboarding is not a commitment to buy. Only an accepted purchase order (TMP) commits us."],
-  ["Quality and honesty", "Build exactly to the sheet, test every batch, keep records for 5 years, declare origin honestly. Buyers we bring stay with Timule for 24 months."],
+  ["We test at your factory", "Our engineer tests each batch on your floor with our own instruments, picks the units at random and records the tests. Only we apply TM labels and carton seals."],
+  ["Quality and honesty", "Build exactly to the sheet, keep records for 5 years, declare origin honestly. Buyers we bring stay with Timule for 24 months."],
 ];
 
 /**
