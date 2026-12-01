@@ -6,6 +6,7 @@ import { AGREEMENT_VERSION, KIND_IDS, TERMS_STATEMENTS, fieldsOf, kindOf, type A
 import { createSubmission, eraseFiles, vaultFiles, getAccount, getSubmissions, removeSubmission, saveAccount, settleStatus } from "@/lib/portal-server";
 import { guard, readJson, text } from "@/lib/security";
 import { clientIp, storeSubmission } from "@/lib/submissions";
+import { getCategories } from "@/lib/content";
 
 export const runtime = "nodejs";
 
@@ -115,6 +116,10 @@ export async function POST(req: Request) {
     const title = text(body.title, 160).trim() || def.label;
     const partCode = text(body.partCode, 60).trim().toUpperCase();
     if (partCode && !/^TM-[A-Z]{3}(-[A-Z0-9]+)+$/.test(partCode)) return err("A TM code looks like TM-MOT-2807-1300.", 422);
+    // Product types by name, from the list the form offers.
+    const known = new Set(getCategories().map((c) => c.name));
+    const products = [...new Set((Array.isArray(body.products) ? body.products : []).map((v: unknown) => text(v, 80)).filter((v: string) => known.has(v)))].slice(0, 20) as string[];
+    if (kind === "product" && !products.length) return err("Tick at least one product type.", 422);
     const requestId = text(body.requestId, 20);
     const sub = await createSubmission({
       supplierId: account.id,
@@ -122,6 +127,7 @@ export async function POST(req: Request) {
       kind,
       title,
       ...(partCode ? { partCode } : {}),
+      ...(products.length ? { products } : {}),
       fields,
       files,
       ...(text(body.note, 2000).trim() ? { note: text(body.note, 2000).trim() } : {}),
@@ -134,7 +140,7 @@ export async function POST(req: Request) {
       await storeSubmission({
         kind: "portal",
         reference: sub.ref,
-        data: { subject: `${account.code} ${account.company}: ${def.label}`, supplier: `${account.code} ${account.company}`, what: `${def.label}: ${title}`, files: String(files.length), by, review: `${SITE.url}/team/suppliers/${account.id}` },
+        data: { subject: `${account.code} ${account.company}: ${def.label}`, supplier: `${account.code} ${account.company}`, what: `${def.label}: ${title}${products.length ? ` (${products.join(", ")})` : ""}`, files: String(files.length), by, review: `${SITE.url}/team/suppliers/${account.id}` },
       });
     } catch (e) {
       console.error("[portal] notify failed", e);

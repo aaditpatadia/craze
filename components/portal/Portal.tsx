@@ -291,18 +291,41 @@ export function TermsGate({ company, updated }: { company: string; updated: bool
   );
 }
 
-/** Submit any item on the checklist: the fields for that kind, files and a note. */
-export type PortalProduct = { code: string; name: string; category: string };
+/** Product types a supplier can pick, by name only, several at once. */
+function TypeChips({ types, value, onChange }: { types: string[]; value: string[]; onChange: (v: string[]) => void }) {
+  return (
+    <div className="mt-2 flex flex-wrap gap-2">
+      {types.map((t) => {
+        const on = value.includes(t);
+        return (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onChange(on ? value.filter((x) => x !== t) : [...value, t])}
+            className={cn(
+              "inline-flex min-h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm transition-colors",
+              on ? "border-accent bg-accent text-bg" : "border-line text-fg-muted hover:border-line-strong hover:text-fg",
+            )}
+          >
+            {on ? <Icon name="check" size={14} /> : null}
+            {t}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
-export function SubmitForm({ sid, initialKind, requests, products }: { sid: string; initialKind?: string; requests: TeamRequest[]; products: PortalProduct[] }) {
+/** Submit any item on the checklist: the fields for that kind, files and a note. */
+export function SubmitForm({ sid, initialKind, requests, types }: { sid: string; initialKind?: string; requests: TeamRequest[]; types: string[] }) {
   const router = useRouter();
-  const groups = [...new Set(products.map((p) => p.category))].map((c) => [c, products.filter((p) => p.category === c)] as const);
+  const [picked, setPicked] = useState<string[]>([]);
   const [pick, setPick] = useState("");
   const [pickQty, setPickQty] = useState("");
   const start = (kindOf(initialKind ?? "")?.id ?? "registration") as SubmissionKind;
   const [kind, setKind] = useState<SubmissionKind>(start);
   const [title, setTitle] = useState("");
-  const [partCode, setPartCode] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<PortalFile[]>([]);
   const [note, setNote] = useState("");
@@ -311,7 +334,7 @@ export function SubmitForm({ sid, initialKind, requests, products }: { sid: stri
   const [m, setM] = useState<{ ok: boolean; text: string } | null>(null);
   const def = kindOf(kind)!;
   const open = requests.filter((r) => r.status === "open");
-  useLeaveWarning(files.length > 0 || !!title || !!note || Object.values(fields).some(Boolean));
+  useLeaveWarning(files.length > 0 || !!title || !!note || picked.length > 0 || Object.values(fields).some(Boolean));
 
   const reset = (k: SubmissionKind) => {
     setKind(k);
@@ -327,13 +350,13 @@ export function SubmitForm({ sid, initialKind, requests, products }: { sid: stri
         setBusy(true);
         setM(null);
         try {
-          const d = await post({ action: "submit", kind, title, partCode, fields, files, note, requestId });
+          const d = await post({ action: "submit", kind, title, products: picked, fields, files, note, requestId });
           setM({ ok: true, text: `Submitted as ${d.ref}. The Timule team will review it.` });
           setFields({});
           setFiles([]);
           setTitle("");
           setNote("");
-          setPartCode("");
+          setPicked([]);
           setRequestId("");
           router.refresh();
         } catch (err) {
@@ -368,32 +391,16 @@ export function SubmitForm({ sid, initialKind, requests, products }: { sid: stri
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className={lbl}>
           Title{opt}
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "product" ? "2807 1300 KV outrunner" : def.label} className={ctl} />
+          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "product" ? "Our drone motors and ESCs" : def.label} className={ctl} />
         </label>
-        <label className={lbl}>
-          Which Timule part is it for?{opt}
-          <select value={partCode} onChange={(e) => setPartCode(e.target.value)} className={ctl}>
-            <option value="">Not a specific part, or not in the list</option>
-            {groups.map(([cat, list]) => (
-              <optgroup key={cat} label={cat}>
-                {list.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </select>
-          <span className="mt-1 block text-xs font-normal text-fg-subtle">
-            {partCode ? (
-              <>
-                TM code: <span className="code-text text-fg">{partCode}</span>
-              </>
-            ) : (
-              "Pick the part by name. We add its TM code for you."
-            )}
-          </span>
-        </label>
+        <div className="sm:col-span-2">
+          <p className={lbl}>
+            {kind === "product" ? "Which products are these?" : "Which products is it for?"}
+            {kind === "product" ? <span className="font-normal text-fg-subtle"> (pick all that apply)</span> : opt}
+          </p>
+          <TypeChips types={types} value={picked} onChange={setPicked} />
+          {picked.length ? <p className="mt-2 text-xs text-fg-subtle">{picked.length} selected. We match each one to its TM code for you.</p> : null}
+        </div>
         {fieldsOf(kind).map((f) => (
           <label key={`${kind}-${f.id}`} className={cn(lbl, f.long ? "sm:col-span-2" : "")}>
             {f.label}
@@ -401,16 +408,12 @@ export function SubmitForm({ sid, initialKind, requests, products }: { sid: stri
             {f.hint ? <span className="block text-xs font-normal text-fg-subtle">{f.hint}</span> : null}
             {kind === "sample" && f.id === "items" ? (
               <span className="mt-1.5 flex flex-wrap items-center gap-2 font-normal">
-                <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Part to add" className={cn(ctl, "mt-0 min-w-0 flex-1")}>
-                  <option value="">Choose a part to add…</option>
-                  {groups.map(([cat, list]) => (
-                    <optgroup key={cat} label={cat}>
-                      {list.map((p) => (
-                        <option key={p.code} value={p.code}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </optgroup>
+                <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Product to add" className={cn(ctl, "mt-0 min-w-0 flex-1")}>
+                  <option value="">Choose a product…</option>
+                  {types.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
                   ))}
                 </select>
                 <input value={pickQty} onChange={(e) => setPickQty(e.target.value.replace(/[^\d]/g, ""))} inputMode="numeric" placeholder="Qty" aria-label="Quantity" className={cn(ctl, "mt-0 w-24")} />
@@ -418,14 +421,13 @@ export function SubmitForm({ sid, initialKind, requests, products }: { sid: stri
                   variant="secondary"
                   disabled={!pick || !pickQty}
                   onClick={() => {
-                    const name = products.find((p) => p.code === pick)?.name ?? "";
-                    const line = `${pick} × ${pickQty}  (${name})`;
+                    const line = `${pick} × ${pickQty}`;
                     setFields((s) => ({ ...s, items: s.items ? `${s.items.trimEnd()}\n${line}` : line }));
                     setPick("");
                     setPickQty("");
                   }}
                 >
-                  Add part
+                  Add
                 </Button>
               </span>
             ) : null}
@@ -453,7 +455,8 @@ export function SubmitForm({ sid, initialKind, requests, products }: { sid: stri
           files={files}
           onChange={setFiles}
           preview={fileHref}
-          hint={`Photos, videos (up to ${VAULT_FILE.maxBytes / 1024 / 1024} MB) and PDFs. Up to ${VAULT_FILE.maxFiles} files.`}
+          label="Choose photos and files"
+          hint={`Select many at once from your phone or computer, or drop them here. Photos, videos (up to ${VAULT_FILE.maxBytes / 1024 / 1024} MB) and PDFs, up to ${VAULT_FILE.maxFiles} files.`}
         />
       </div>
 

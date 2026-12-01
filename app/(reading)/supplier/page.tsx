@@ -8,7 +8,7 @@ import { Icon } from "@/components/ui/Icon";
 import { Container } from "@/components/ui/Layout";
 import { requireSupplierSession } from "@/lib/auth-server";
 import { SITE } from "@/lib/config";
-import { getCategory, getProducts } from "@/lib/content";
+import { getCategories } from "@/lib/content";
 import { AGREEMENT_VERSION, SUBMISSION_KINDS, checklist, isUpcoming, supplierStatusOf } from "@/lib/portal";
 import { getAccount, submissionsFor } from "@/lib/portal-server";
 
@@ -43,7 +43,7 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
   const c = checklist(a, subs);
   const status = supplierStatusOf(a.status);
   const requests = a.requests.filter((r) => r.status === "open");
-  const products = getProducts().map((p) => ({ code: p.code.replace(/-A$/, ""), name: p.name, category: getCategory(p.category)?.name ?? "Other" }));
+  const types = getCategories().map((c) => c.name);
   const next = c.items.find((i) => i.state === "missing" || i.state === "changes");
   const pct = Math.round((c.done / c.total) * 100);
   const signed = a.agreement?.version === AGREEMENT_VERSION ? a.agreement : undefined;
@@ -182,11 +182,11 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
             Submit documents, photos and proof
           </h2>
           <p className="mt-1 max-w-3xl text-sm text-fg-muted">
-            Send each item on its own so we can review it on its own. Photos should be recent, sharp and well lit. Test proof must show the readings. Every submission gets a TMD code (TMX for
-            samples).
+            Pick what you are sending, tick the products it covers and add all the photos and files in one go. Photos should be recent, sharp and well lit; test proof must show the
+            readings. Every submission gets a TMD code (TMX for samples).
           </p>
           <div className="mt-6">
-            <SubmitForm key={kind ?? "first"} sid={a.id} initialKind={kind} requests={a.requests} products={products} />
+            <SubmitForm key={kind ?? "first"} sid={a.id} initialKind={kind} requests={a.requests} types={types} />
           </div>
         </section>
 

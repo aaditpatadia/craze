@@ -28,6 +28,15 @@ export function SubmissionCard({ s, actions, showBy = false }: { s: PortalSubmis
             {s.partCode ? ` · ${s.partCode}` : ""}
           </p>
           <h3 className="mt-1 break-words font-semibold">{s.title}</h3>
+          {s.products?.length ? (
+            <p className="mt-2 flex flex-wrap gap-1.5">
+              {s.products.map((p) => (
+                <span key={p} className="rounded-full border border-line px-2.5 py-0.5 text-xs">
+                  {p}
+                </span>
+              ))}
+            </p>
+          ) : null}
           <p className="mt-0.5 text-xs text-fg-subtle">
             Submitted {when(s.createdAt)}
             {showBy ? ` by ${s.by}` : ""}

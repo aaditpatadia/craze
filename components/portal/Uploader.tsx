@@ -47,16 +47,17 @@ export function Uploader({
   const add = async (list: FileList | File[]) => {
     const chosen = Array.from(list);
     const room = maxFiles - files.length - pending.filter((p) => !p.error).length;
-    for (const file of chosen.slice(0, Math.max(0, room))) {
+    // Upload three at a time, so a batch of photos from a phone finishes quickly.
+    const one = async (file: File) => {
       const key = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`;
       const type = file.type || (/\.heic$/i.test(file.name) ? "image/heic" : /\.mov$/i.test(file.name) ? "video/quicktime" : "");
       if (!types.includes(type)) {
         setPending((p) => [...p, { key, name: file.name, progress: 0, error: "This kind of file is not accepted. Use PDF, JPG, PNG, WEBP, HEIC, MP4 or MOV." }]);
-        continue;
+        return;
       }
       if (file.size > maxBytes) {
         setPending((p) => [...p, { key, name: file.name, progress: 0, error: `Too large: up to ${bytes(maxBytes)} per file.` }]);
-        continue;
+        return;
       }
       setPending((p) => [...p, { key, name: file.name, progress: 0 }]);
       try {
@@ -73,7 +74,13 @@ export function Uploader({
       } catch (e) {
         setPending((p) => p.map((x) => (x.key === key ? { ...x, error: e instanceof Error ? e.message : "Upload failed. Try again." } : x)));
       }
-    }
+    };
+    const queue = chosen.slice(0, Math.max(0, room));
+    await Promise.all(
+      Array.from({ length: Math.min(3, queue.length) }, async () => {
+        for (let f = queue.shift(); f; f = queue.shift()) await one(f);
+      }),
+    );
     if (chosen.length > room) setPending((p) => [...p, { key: `limit-${Date.now()}`, name: "", progress: 0, error: `Up to ${maxFiles} files at a time.` }]);
   };
 

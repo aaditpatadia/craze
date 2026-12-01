@@ -21,7 +21,7 @@ export const VAULT_FILE = {
   accept: ".pdf,.jpg,.jpeg,.png,.webp,.heic,.heif,.mp4,.mov,.webm",
   maxBytes: 50 * 1024 * 1024,
   maxDocBytes: 15 * 1024 * 1024,
-  maxFiles: 15,
+  maxFiles: 40,
 } as const;
 
 export type PortalFile = { name: string; url: string; size: number; type: string };
@@ -73,16 +73,16 @@ export const SUBMISSION_KINDS = [
   },
   {
     id: "product",
-    label: "Product",
+    label: "Products",
     short: "Products",
-    hint: "One part you make or can make to a Timule build sheet: photos from every side, the datasheet, your own part number, capacity and lead time.",
+    hint: "The products you make. Tick every type that applies and upload all the photos and datasheets together. You can list many products in one go.",
     required: true,
-    files: "Upload photos of the part (top, side, underside, connectors, label) and its datasheet.",
+    files: "Photos of each product (top, side, underside, connectors, label) and their datasheets. Select many at once.",
     minFiles: 2,
     fields: [
-      { id: "partNumber", label: "Your part number", required: true },
-      { id: "specs", label: "Key specifications", placeholder: "Stator 28×07 mm, 1300 KV, 6S, 39 g, 12N14P", long: true, required: true },
-      { id: "capacity", label: "Monthly capacity, units", placeholder: "2000", required: true },
+      { id: "partNumber", label: "Your model names or part numbers", placeholder: "One per line, if you have them", long: true },
+      { id: "specs", label: "Anything we should know", hint: "Sizes, ratings, materials. Leave it to the datasheets if they say it all.", long: true },
+      { id: "capacity", label: "Monthly capacity", placeholder: "About 2000 units a month", required: true },
       { id: "moq", label: "Minimum order, units", placeholder: "100" },
       { id: "leadTime", label: "Lead time", placeholder: "3 weeks from PO" },
       { id: "price", label: "Indicative price, ex-GST", hint: "Confidential. Never shown to buyers.", placeholder: "₹1,450 per unit at 500 units" },
@@ -126,7 +126,7 @@ export const SUBMISSION_KINDS = [
     files: "Upload a photo of the packed samples and the courier receipt.",
     minFiles: 0,
     fields: [
-      { id: "items", label: "Parts and quantities, one per line", placeholder: "Use Add part above, or type your own part number and quantity, like: 2807-1300KV-B × 5", long: true, required: true },
+      { id: "items", label: "What is in the parcel", placeholder: "Use Add above, or type it yourself, like: BLDC motors × 5", long: true, required: true },
       { id: "courier", label: "Courier", placeholder: "Blue Dart" },
       { id: "tracking", label: "Tracking number" },
       { id: "sentOn", label: "Sent on", placeholder: "2026-12-02" },
@@ -167,8 +167,10 @@ export type PortalSubmission = {
   supplierCode: string;
   kind: SubmissionKind;
   title: string;
-  /** TM code it relates to, if any. */
+  /** TM code it relates to, if any (older submissions). */
   partCode?: string;
+  /** Product types it covers, by name, like "BLDC motors". */
+  products?: string[];
   fields: Record<string, string>;
   files: PortalFile[];
   note?: string;
