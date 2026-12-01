@@ -102,6 +102,8 @@ const nextConfig: NextConfig = {
       { source: "/api/:path*", headers: noStore },
       { source: "/(admin|desk|login|team|supplier)", headers: [...noStore, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/(desk|track|team|supplier)/:path*", headers: [...noStore, { key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+      // Unlisted files shared by link only (the pitch deck): never indexed, never cached by shared caches.
+      { source: "/d/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }, { key: "Cache-Control", value: "private, max-age=300" }] },
       {
         source: "/assets/models/:path*",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
