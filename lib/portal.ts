@@ -206,7 +206,7 @@ export type SupplierProfile = {
   customers?: string;
 };
 
-export const AGREEMENT_VERSION = "2026-12-01";
+export const AGREEMENT_VERSION = "2026-12-02";
 
 const FOUNDERS = COMPANY.founders.join(" and ");
 

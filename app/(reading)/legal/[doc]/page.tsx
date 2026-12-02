@@ -5,7 +5,7 @@ import { Container, PageHeader, Prose } from "@/components/ui/Layout";
 import { COMPANY, SITE } from "@/lib/config";
 import { AGREEMENT_VERSION } from "@/lib/portal";
 
-const EFFECTIVE = "1 December 2026";
+const EFFECTIVE = "2 December 2026";
 const FOUNDERS = COMPANY.founders.join(" and ");
 const NAME = COMPANY.legalName;
 const Mail = ({ subject }: { subject?: string }) => (
@@ -113,31 +113,39 @@ const DOCS = {
 
         <h2>12. Confidentiality and intellectual property</h2>
         <ul>
-          <li>Each party keeps the other&apos;s non-public information (prices, quantities, drawings, build sheets, roadmaps) confidential and uses it only for the order, during the relationship and for 3 years after it.</li>
+          <li>Each party keeps the other&apos;s non-public information (prices, quantities, drawings, build sheets, roadmaps, and for Timule, who our makers are) confidential and uses it only for the order, during the relationship and for 3 years after it.</li>
           <li>Timule part codes, build sheets, drawings, 3D models and documents remain ours. Your designs and specifications remain yours. Buying parts does not transfer any intellectual property, but you may use and resell the parts you buy.</li>
         </ul>
 
-        <h2>13. Force majeure</h2>
+        <h2>13. Dealing through Timule</h2>
+        <ul>
+          <li>Who makes a Timule-coded part is our confidential information. Makers are shown to you only by their TMS code. Do not try to identify, contact or solicit the maker of a Timule-coded part, whether from markings, documents, carriers, site visits or anyone else, except through us.</li>
+          <li>For 24 months from your most recent order with us, buy parts made to Timule codes, or parts that replace them, from the makers we qualified only through Timule, unless you have converted as the next point describes.</li>
+          <li><strong>Going direct, the open way.</strong> If you want to buy straight from a maker, tell us. You pay a conversion fee of 15% of the value of what you buy from that maker in the following 12 months, or a fixed fee we agree in writing, and you may keep using our on-site testing, TM labels and origin dossiers for a fee per batch.</li>
+          <li>If you buy from such a maker directly without converting, you pay us 15% of the value of those purchases during the 24-month period, as a genuine pre-estimate of the margin we lose. This does not stop us claiming any further loss.</li>
+        </ul>
+
+        <h2>14. Force majeure</h2>
         <p>
           Neither party is liable for a delay or failure caused by events beyond its reasonable control, such as natural disasters, epidemics, war, government action, strikes outside its own
           workforce, or failure of public utilities or carriers. The affected party will notify the other promptly and do what it reasonably can to limit the effect. If the event lasts more than
           60 days, either party may cancel the affected order lines without liability, and any advance for undelivered parts is refunded.
         </p>
 
-        <h2>14. Cancellation</h2>
+        <h2>15. Cancellation</h2>
         <p>
           You may cancel an accepted order only with our written agreement. Parts already built or materials bought for your order may be charged. Custom builds and parts made to your own
           specification cannot be cancelled once production has started.
         </p>
 
-        <h2>15. General</h2>
+        <h2>16. General</h2>
         <ul>
           <li>Neither party may assign an order without the other&apos;s consent, except Timule to a successor of its business.</li>
           <li>If any part of these terms is unenforceable, the rest remains in force. A failure to enforce a right is not a waiver of it.</li>
           <li>Notices are given by email to the addresses used for the order, and to <Mail /> for Timule.</li>
         </ul>
 
-        <h2>16. Law and disputes</h2>
+        <h2>17. Law and disputes</h2>
         {DISPUTES}
       </>
     ),
@@ -221,7 +229,8 @@ const DOCS = {
           <li>Build every unit exactly to the build sheet and revision named on the purchase order.</li>
           <li>Do not change materials, sub-suppliers, processes, tooling, firmware or the place of manufacture for a qualified code without our written approval, requested at least 30 days in advance. An unapproved change is a breach even if the parts still pass.</li>
           <li>Use only new, genuine components from authorised sources. Counterfeit, recycled or re-marked components are never acceptable.</li>
-          <li>Only Timule applies TM code labels and carton seals. Our engineer labels each unit that passes with a serialised, tamper-evident TM label and seals the cartons. Do not make, copy, move, remove or apply TM labels or seals yourself, and do not add your own brand unless the order asks for it. A unit whose label is missing, damaged or moved is treated as not released.</li>
+          <li><strong>No maker marks.</strong> Unless the order asks for it, put no name, logo, part number, website, phone number or other contact detail of yours on the parts, labels, packaging, manuals or anything inside or on the cartons. Invoice Timule only, and send nothing to the buyer except what we give you to send. Keep your own lot or date codes only on the inside of the part where the build sheet allows them.</li>
+          <li>Only Timule applies TM code labels and carton seals. Our engineer labels each unit that passes with a serialised, tamper-evident TM label and seals the cartons. Do not make, copy, move, remove or apply TM labels or seals yourself. A unit whose label is missing, damaged or moved is treated as not released.</li>
         </ul>
 
         <h2>5. Testing, records and traceability</h2>
@@ -262,7 +271,8 @@ const DOCS = {
         <h2>9. Buyers and non-circumvention</h2>
         <ul>
           <li>Buyers who come to you through Timule for parts made to Timule codes are served through Timule for 24 months from your first order with us. Do not quote or sell to them directly, or through another party, in that time.</li>
-          <li>Do not contact our buyers about Timule orders except through us.</li>
+          <li>Do not contact our buyers about Timule orders except through us. If one of our buyers approaches you directly, tell us within 2 working days.</li>
+          <li>If you sell to such a buyer in breach of this section, you pay us 15% of the value of those sales, as a genuine pre-estimate of the margin we lose, without limiting any further claim.</li>
         </ul>
 
         <h2>10. Confidentiality and intellectual property</h2>

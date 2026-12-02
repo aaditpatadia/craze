@@ -235,7 +235,7 @@ export default async function SupplierPortalPage({ searchParams }: { searchParam
                 <li>We test every batch at your factory and label the units that pass.</li>
                 <li>Keep your own test records for 5 years.</li>
                 <li>Declare origin honestly. &quot;Unknown&quot; is fine; a wrong answer is not.</li>
-                <li>Buyers we bring stay with Timule for 24 months.</li>
+                <li>Buyers we bring stay with Timule for 24 months, and your name and contact details never go on the parts or cartons.</li>
                 <li>Everything we share is confidential.</li>
               </ul>
               <div className="mt-5">
