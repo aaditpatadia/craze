@@ -2,7 +2,7 @@ import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
 import { blobToken } from "@/lib/blob";
 import { NextResponse } from "next/server";
 import { supplierFrom, teamFrom } from "@/lib/auth";
-import { CERT_FILE } from "@/lib/forms";
+import { CAD_FILE, CERT_FILE } from "@/lib/forms";
 import { VAULT_FILE } from "@/lib/portal";
 import { clientIp, rateLimited } from "@/lib/submissions";
 import { readJson, sameOrigin } from "@/lib/security";
@@ -13,9 +13,10 @@ const COMPLAINT_FILE = { types: ["application/pdf", "image/jpeg", "image/png", "
 
 /**
  * Issues short-lived tokens so a browser can upload straight to Vercel Blob (files never pass
- * through our functions, so there is no 4.5 MB limit). Three places accept uploads:
+ * through our functions, so there is no 4.5 MB limit). Four places accept uploads:
  *   certificates/...          the public supplier application form
  *   complaints/...            the public complaint form
+ *   requests/...              drawings and CAD files on the public sourcing request form
  *   vault/<supplier id>/...   the supplier portal: only that supplier, or a signed-in team member
  * Every file gets a random suffix, so its address cannot be guessed, and nothing links to it.
  */
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
         });
         if (/^certificates\/[\w.-]{1,160}$/.test(pathname)) return token(CERT_FILE.types, CERT_FILE.maxBytes);
         if (/^complaints\/[\w.-]{1,160}$/.test(pathname)) return token(COMPLAINT_FILE.types, COMPLAINT_FILE.maxBytes);
+        if (/^requests\/[\w.-]{1,160}$/.test(pathname)) return token(CAD_FILE.types, CAD_FILE.maxBytes);
         const vault = /^vault\/([a-f0-9]{16})\/[\w.-]{1,160}$/.exec(pathname);
         if (vault) {
           const sid = vault[1];

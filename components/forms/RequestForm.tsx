@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { TIMELINES, validateRequest, type FieldErrors, type RequestInput } from "@/lib/forms";
+import { CAD_FILE, TIMELINES, validateRequest, type FieldErrors, type RequestInput } from "@/lib/forms";
 import { cn } from "@/lib/cn";
 import { Button, LinkButton } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { BOM_HANDOFF_KEY } from "@/components/bom/BomChecker";
 import { readQuoteText, readQuoteUnits, useQuote } from "@/lib/quote";
+import { bytes, type PortalFile } from "@/lib/portal";
+import { Uploader } from "@/components/portal/Uploader";
 import { CONSENT, ConsentBox, Field, Honeypot, describedBy, inputClass } from "./Field";
 
 type Status = { state: "idle" } | { state: "sending" } | { state: "sent"; reference?: string; track?: string | null } | { state: "error"; message: string };
@@ -45,6 +47,7 @@ function RequestFormInner({ initialParts, initialQty, fromQuote = false }: { ini
     website: "",
     startedAt: 0,
   }));
+  const [files, setFiles] = useState<PortalFile[]>([]);
   const [errors, setErrors] = useState<FieldErrors<RequestInput>>({});
   const [touched, setTouched] = useState<Partial<Record<keyof RequestInput, boolean>>>({});
   const [status, setStatus] = useState<Status>({ state: "idle" });
@@ -79,12 +82,12 @@ function RequestFormInner({ initialParts, initialQty, fromQuote = false }: { ini
     }
     setStatus({ state: "sending" });
     try {
-      const res = await fetch("/api/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, startedAt: startedAt.current }) });
+      const res = await fetch("/api/request", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...values, files, startedAt: startedAt.current }) });
       const data = (await res.json().catch(() => ({}))) as { ok?: boolean; reference?: string; track?: string | null; error?: string; errors?: FieldErrors<RequestInput> };
       if (res.ok && data.ok) {
         setStatus({ state: "sent", reference: data.reference, track: data.track });
         if (fromQuote) clearQuote();
-        track("Request submitted", { timeline: values.timeline });
+        track("Request submitted", { timeline: values.timeline, files: files.length });
         requestAnimationFrame(() => successRef.current?.focus());
       } else if (data.errors) {
         setErrors(data.errors);
@@ -184,6 +187,28 @@ function RequestFormInner({ initialParts, initialQty, fromQuote = false }: { ini
       <Field id={f("message")} label="Anything else" optional error={err("message")}>
         <textarea {...ctl("message")} rows={4} className={cn(inputClass, "border-line py-3")} />
       </Field>
+      <div>
+        <p className="text-sm font-medium">
+          Drawings or CAD files <span className="font-normal text-fg-subtle">(optional)</span>
+        </p>
+        <p className="mt-1 text-sm text-fg-subtle">
+          Your frame, mount or assembly, so we can check that our parts fit: mounting holes, size, connectors and clearances. We do not build to your drawings, and we never share
+          your files with makers.
+        </p>
+        <Uploader
+          folder="requests"
+          accept={CAD_FILE.accept}
+          types={CAD_FILE.types}
+          typeByExt={CAD_FILE.byExt}
+          typesLabel={CAD_FILE.label}
+          maxBytes={CAD_FILE.maxBytes}
+          maxFiles={CAD_FILE.maxFiles}
+          files={files}
+          onChange={setFiles}
+          label="Add drawings or CAD files"
+          hint={`${CAD_FILE.label}. Up to ${CAD_FILE.maxFiles} files, ${bytes(CAD_FILE.maxBytes)} each.`}
+        />
+      </div>
 
       {status.state === "error" ? (
         <p role="alert" className="flex items-start gap-2 rounded-lg border border-danger/40 p-4 text-sm">
@@ -206,7 +231,7 @@ function RequestFormInner({ initialParts, initialQty, fromQuote = false }: { ini
       />
       <div className="flex flex-col gap-4 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
         <p id={`${ids}-privacy`} className="max-w-sm text-xs text-fg-subtle">
-          We use these details only to reply to this request.
+          We use these details and any files only to reply to this request.
         </p>
         <Button type="submit" size="lg" loading={status.state === "sending"} loadingLabel="Sending">
           Send request

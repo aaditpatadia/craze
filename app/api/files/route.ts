@@ -5,7 +5,7 @@ import { supplierFrom, teamFrom } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
-const BLOB = /^https:\/\/[a-z0-9-]+\.(public|private)\.blob\.vercel-storage\.com\/(certificates|complaints|vault)\/([^?#]+)$/i;
+const BLOB = /^https:\/\/[a-z0-9-]+\.(public|private)\.blob\.vercel-storage\.com\/(certificates|complaints|requests|vault)\/([^?#]+)$/i;
 
 /**
  * Serves an uploaded file to the people allowed to see it, and nobody else:

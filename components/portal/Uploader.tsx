@@ -25,6 +25,8 @@ export function Uploader({
   label = "Add photos, videos or PDFs",
   hint,
   preview,
+  typeByExt,
+  typesLabel = "PDF, JPG, PNG, WEBP, HEIC, MP4 or MOV",
 }: {
   folder: string;
   accept: string;
@@ -38,6 +40,10 @@ export function Uploader({
   hint?: string;
   /** Turns a stored URL into one the browser may show (through /api/files). */
   preview?: (url: string) => string;
+  /** File type by extension, for formats browsers label inconsistently, such as CAD files. Wins over the browser's type. */
+  typeByExt?: Record<string, string>;
+  /** The accepted formats, as shown in the error for a wrong file. */
+  typesLabel?: string;
 }) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -50,9 +56,10 @@ export function Uploader({
     // Upload three at a time, so a batch of photos from a phone finishes quickly.
     const one = async (file: File) => {
       const key = `${file.name}-${file.size}-${Math.random().toString(36).slice(2, 8)}`;
-      const type = file.type || (/\.heic$/i.test(file.name) ? "image/heic" : /\.mov$/i.test(file.name) ? "video/quicktime" : "");
+      const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+      const type = typeByExt?.[ext] ?? (file.type || (ext === "heic" ? "image/heic" : ext === "mov" ? "video/quicktime" : ""));
       if (!types.includes(type)) {
-        setPending((p) => [...p, { key, name: file.name, progress: 0, error: "This kind of file is not accepted. Use PDF, JPG, PNG, WEBP, HEIC, MP4 or MOV." }]);
+        setPending((p) => [...p, { key, name: file.name, progress: 0, error: `This kind of file is not accepted. Use ${typesLabel}.` }]);
         return;
       }
       if (file.size > maxBytes) {

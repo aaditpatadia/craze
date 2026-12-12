@@ -336,8 +336,9 @@ const DOCS = {
         <h2>2. What we collect, and why</h2>
         <ul>
           <li>
-            <strong>Requests, reservations and quotations</strong> (TMQ, TMR): company, name, work email, role, phone if given, the parts and quantities you need, and your messages. Used to
-            reply, quote, plan capacity and fulfil orders.
+            <strong>Requests, reservations and quotations</strong> (TMQ, TMR): company, name, work email, role, phone if given, the parts and quantities you need, your messages, and any drawings or
+            CAD files you attach. Used to reply, quote, plan capacity and fulfil orders. Your files are used only to check that our parts fit your design, are seen only by our team and are
+            never shared with makers.
           </li>
           <li>
             <strong>Complaints</strong> (TMC): your contact details, order and batch numbers, a description and any photos, videos or readings you upload. Used to investigate, put things right

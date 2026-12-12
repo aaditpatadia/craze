@@ -72,6 +72,16 @@ export function CaseRow({ c }: { c: Case }) {
           ) : (
             <p className="whitespace-pre-wrap break-words text-fg-muted">{c.summary.slice(0, 500)}</p>
           )}
+          {c.files?.length ? (
+            <p className="mt-2 flex flex-wrap gap-x-3 text-fg-muted">
+              <span className="font-medium text-fg">Files:</span>
+              {c.files.map((f) => (
+                <a key={f.url} href={fileHref(f.url)} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
+                  {f.name}
+                </a>
+              ))}
+            </p>
+          ) : null}
           {c.complaint ? (
             <div className="mt-2 space-y-1 text-fg-muted">
               <p>

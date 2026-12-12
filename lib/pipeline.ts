@@ -48,6 +48,8 @@ export type Case = {
   /** Private: shown only on the founder desk. */
   contact: { company: string; name?: string; email: string; role?: string; phone?: string };
   history: { at: string; status: StatusId; note?: string }[];
+  /** Sourcing requests: drawings or CAD files the buyer attached. Private: shown only on the founder desk. */
+  files?: { name: string; url: string; size: number; type: string }[];
   /** Customer complaints only. */
   complaint?: {
     issue: string;

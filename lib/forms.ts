@@ -97,6 +97,31 @@ export const CERT_FILE = {
   maxFiles: 6,
 } as const;
 
+/**
+ * Drawings and CAD files a buyer attaches to a sourcing request, so we can check that our parts fit their design.
+ * Browsers report CAD files with missing or inconsistent types (Windows calls STL "application/vnd.ms-pki.stl"),
+ * so the type is always taken from the extension.
+ */
+export const CAD_FILE = {
+  byExt: {
+    step: "model/step",
+    stp: "model/step",
+    iges: "model/iges",
+    igs: "model/iges",
+    stl: "model/stl",
+    "3mf": "model/3mf",
+    dxf: "image/vnd.dxf",
+    dwg: "image/vnd.dwg",
+    pdf: "application/pdf",
+    zip: "application/zip",
+  } as Record<string, string>,
+  types: ["model/step", "model/iges", "model/stl", "model/3mf", "image/vnd.dxf", "image/vnd.dwg", "application/pdf", "application/zip"],
+  accept: ".step,.stp,.iges,.igs,.stl,.3mf,.dxf,.dwg,.pdf,.zip",
+  label: "STEP, IGES, STL, 3MF, DXF, DWG, PDF or ZIP",
+  maxBytes: 50 * 1024 * 1024,
+  maxFiles: 8,
+} as const;
+
 export type UploadedFile = { name: string; url: string };
 
 export type SupplierInput = {
