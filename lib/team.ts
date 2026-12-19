@@ -35,6 +35,7 @@ export const FOUNDERS: Founder[] = [
     role: "Co-founder and CTO",
     focus: "Technology, platform and engineering tools",
     line: "Kush leads Timule's technology: the catalogue, the supplier portal, the test records and the free tools engineers use to size and check their parts. The reason every code, sheet and test result can be looked up in seconds.",
+    email: "kushmodi.0505@gmail.com",
     linkedin: "https://www.linkedin.com/in/kush-modi-647b73372/",
   },
 ];

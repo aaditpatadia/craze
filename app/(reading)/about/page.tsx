@@ -120,7 +120,7 @@ export default function AboutPage() {
           {FOUNDERS.map((f) => (
             <li key={f.name} className="flex flex-col rounded-2xl border border-line p-7">
               <div className="flex items-center gap-4">
-                <span aria-hidden="true" className="code-text flex size-16 items-center justify-center rounded-full border border-line-strong bg-bg-subtle text-lg font-semibold">
+                <span aria-hidden="true" className="code-text flex size-16 shrink-0 items-center justify-center rounded-full border border-line-strong bg-bg-subtle text-lg font-semibold">
                   {f.initials}
                 </span>
                 <div>
