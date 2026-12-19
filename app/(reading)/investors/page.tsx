@@ -228,7 +228,7 @@ export default async function InvestorsPage() {
           <h2 id="team" className="text-2xl font-semibold tracking-tight">
             The founders
           </h2>
-          <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <ul className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
             {FOUNDERS.map((f) => (
               <li key={f.name} className="flex items-start gap-4 rounded-xl border border-line p-5">
                 <span aria-hidden="true" className="code-text flex size-12 shrink-0 items-center justify-center rounded-full border border-line-strong text-sm font-semibold">
@@ -240,9 +240,11 @@ export default async function InvestorsPage() {
                     {f.role} · {f.focus}
                   </p>
                   <p className="mt-2 flex flex-wrap gap-x-4 text-sm">
-                    <a href={`mailto:${f.email}`} className="text-accent hover:underline">
-                      {f.email}
-                    </a>
+                    {f.email ? (
+                      <a href={`mailto:${f.email}`} className="text-accent hover:underline">
+                        {f.email}
+                      </a>
+                    ) : null}
                     <a href={f.linkedin} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">
                       LinkedIn
                     </a>
@@ -267,7 +269,7 @@ export default async function InvestorsPage() {
             <h2 id="contact-title" className="text-2xl font-semibold tracking-tight">
               Request the deck or a call
             </h2>
-            <p className="mt-3 text-fg-muted">It goes straight to both founders. We reply within a day.</p>
+            <p className="mt-3 text-fg-muted">It goes straight to all three founders. We reply within a day.</p>
           </div>
           <div className="lg:col-span-8">
             <InvestorForm />

@@ -9,9 +9,9 @@ import { FOUNDERS } from "@/lib/team";
 export const metadata: Metadata = {
   title: "About Timule: the founders and why we exist",
   description:
-    "Timule supplies Indian-made critical components for drones, robots and data centers, each with one code, one invoice and proof of where it was made. Meet the co-founders, Aadit Patadia and Kashish Shah, and read why India's machines need parts that can be traced.",
+    "Timule supplies Indian-made critical components for drones, robots and data centers, each with one code, one invoice and proof of where it was made. Meet the co-founders, Aadit Patadia, Kashish Shah and Kush Modi, and read why India's machines need parts that can be traced.",
   alternates: { canonical: "/about" },
-  keywords: ["Timule", "Timule founders", "Aadit Patadia", "Kashish Shah", "Indian components supplier", "drone components India", "robot actuators India", "data center components India", "critical components supply chain India"],
+  keywords: ["Timule", "Timule founders", "Aadit Patadia", "Kashish Shah", "Kush Modi", "Indian components supplier", "drone components India", "robot actuators India", "data center components India", "critical components supply chain India"],
 };
 
 const BELIEFS = [
@@ -59,7 +59,7 @@ const personLd = {
     "@type": "Organization",
     name: "Timule",
     url: SITE.url,
-    founder: FOUNDERS.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.role, sameAs: [f.linkedin] })),
+    founder: FOUNDERS.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.role, ...(f.email ? { email: f.email } : {}), sameAs: [f.linkedin] })),
   },
 };
 
@@ -115,8 +115,8 @@ export default function AboutPage() {
 
       <Container className="py-20">
         <h2 className="text-2xl font-semibold tracking-tight">The founders</h2>
-        <p className="mt-3 max-w-2xl text-fg-muted">Two people, one rule: never claim more than we can show.</p>
-        <ul className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2">
+        <p className="mt-3 max-w-2xl text-fg-muted">Three people, one rule: never claim more than we can show.</p>
+        <ul className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {FOUNDERS.map((f) => (
             <li key={f.name} className="flex flex-col rounded-2xl border border-line p-7">
               <div className="flex items-center gap-4">
@@ -132,9 +132,11 @@ export default function AboutPage() {
               </div>
               <p className="mt-5 flex-1 text-fg-muted">{f.line}</p>
               <div className="mt-6 flex flex-wrap gap-2">
-                <a href={`mailto:${f.email}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 text-sm hover:border-line-strong">
-                  <Icon name="document" size={14} /> {f.email}
-                </a>
+                {f.email ? (
+                  <a href={`mailto:${f.email}`} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line px-4 text-sm hover:border-line-strong">
+                    <Icon name="document" size={14} /> {f.email}
+                  </a>
+                ) : null}
                 <a
                   href={f.linkedin}
                   target="_blank"

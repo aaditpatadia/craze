@@ -10,7 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { inputClass } from "@/components/forms/Field";
 import { Uploader } from "./Uploader";
 import { SignOut } from "@/components/auth/SignIn";
-import { COMPANY } from "@/lib/config";
+import { COMPANY, listJoin } from "@/lib/config";
 
 async function post(body: Record<string, unknown>) {
   const res = await fetch("/api/portal", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -153,7 +153,7 @@ const initialsOf = (name: string) =>
 const POINTS: [string, string][] = [
   [
     "Who we are",
-    `Timule is an early-stage startup founded by ${COMPANY.founders.join(" and ")}.${COMPANY.incorporated ? "" : " It is not yet incorporated, so until it is, they run Timule in their own names and these terms are with them."}`,
+    `Timule is an early-stage startup founded by ${listJoin(COMPANY.founders)}.${COMPANY.incorporated ? "" : " It is not yet incorporated, so until it is, they run Timule in their own names and these terms are with them."}`,
   ],
   ["When we incorporate", "These terms, your orders, documents and records pass to the company. You agree to that now, and we tell you when it happens."],
   ["Raising money", "We may tell investors, lenders and programmes that you supply or are onboarding with us, and show your documents in due diligence, only under confidentiality. Never your prices."],

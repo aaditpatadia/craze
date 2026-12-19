@@ -24,12 +24,15 @@ export const SITE = {
  * The business behind the site, printed on every document. Fill these in as registrations come through.
  * While gstin is null, invoices print as proforma invoices: a tax invoice needs a GSTIN.
  */
+/** "A", "A and B", "A, B and C". */
+export const listJoin = (names: readonly string[]) => (names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+
 export const COMPANY = {
   tradeName: "Timule",
   /** Until the company is incorporated, the founders run Timule in their own names. */
-  legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Aadit Patadia and Kashish Shah, trading as Timule",
+  legalName: process.env.NEXT_PUBLIC_LEGAL_NAME ?? "Aadit Patadia, Kashish Shah and Kush Modi, trading as Timule",
   /** The people who run Timule and answer for it until it is incorporated. */
-  founders: ["Aadit Patadia", "Kashish Shah"],
+  founders: ["Aadit Patadia", "Kashish Shah", "Kush Modi"],
   /** False until the company is registered. The legal pages say so plainly. */
   incorporated: process.env.NEXT_PUBLIC_INCORPORATED === "true",
   /** Registered address lines. Empty until the company is registered. */

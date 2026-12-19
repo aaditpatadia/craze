@@ -1,4 +1,4 @@
-import { COMPANY } from "./config";
+import { COMPANY, listJoin } from "./config";
 
 /**
  * Supplier portal: types, the onboarding checklist and labels. Shared by the browser and the
@@ -206,9 +206,9 @@ export type SupplierProfile = {
   customers?: string;
 };
 
-export const AGREEMENT_VERSION = "2026-12-02";
+export const AGREEMENT_VERSION = "2026-12-19";
 
-const FOUNDERS = COMPANY.founders.join(" and ");
+const FOUNDERS = listJoin(COMPANY.founders);
 
 /** The statements a supplier ticks to accept the terms. The exact wording is stored with each acceptance. */
 export const TERMS_STATEMENTS = [

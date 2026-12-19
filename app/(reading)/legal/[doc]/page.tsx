@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Container, PageHeader, Prose } from "@/components/ui/Layout";
-import { COMPANY, SITE } from "@/lib/config";
+import { COMPANY, SITE, listJoin } from "@/lib/config";
 import { AGREEMENT_VERSION } from "@/lib/portal";
 
-const EFFECTIVE = "2 December 2026";
-const FOUNDERS = COMPANY.founders.join(" and ");
+const EFFECTIVE = "19 December 2026";
+const FOUNDERS = listJoin(COMPANY.founders);
 const NAME = COMPANY.legalName;
 const Mail = ({ subject }: { subject?: string }) => (
   <a href={`mailto:${SITE.contactEmail}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`}>{SITE.contactEmail}</a>
@@ -166,7 +166,7 @@ const DOCS = {
         <h2>1. Who we are</h2>
         <ul>
           <li>Timule is an early-stage startup founded by {FOUNDERS}. {COMPANY.incorporated ? <>It is run by {NAME}.</> : <>It is not yet incorporated as a company. Until it is, Timule is run by {FOUNDERS} in their own names, and they are the party to these terms.</>}</li>
-          <li>You are dealing with Timule, not with any other business either founder is involved in, unless we tell you so in writing.</li>
+          <li>You are dealing with Timule, not with any other business any founder is involved in, unless we tell you so in writing.</li>
           <li>Write to us at <Mail /> for anything about these terms. Notices are given by email to the addresses on your portal account, and to <Mail /> for Timule.</li>
         </ul>
 
@@ -192,7 +192,7 @@ const DOCS = {
           </li>
           <li>
             <strong>Investment, merger or sale.</strong> If Timule takes on investors, merges, is bought, or sells its business or brand, these terms and your records may pass to the new
-            owner or successor, who must keep the same protections for your information. The founders may also change: if either founder leaves, the other founder or the company continues
+            owner or successor, who must keep the same protections for your information. The founders may also change: if a founder leaves, the remaining founders or the company continue
             these terms.
           </li>
           <li>

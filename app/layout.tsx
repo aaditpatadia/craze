@@ -88,7 +88,7 @@ const orgLd = {
       email: SITE.contactEmail,
       areaServed: "IN",
       knowsAbout: ["BLDC motors", "Electronic speed controllers", "Drone components", "Robot joint actuators", "AGV and AMR drive wheels", "Server fans", "Server power supplies", "Data center liquid cooling", "Indigenous content", "Supplier qualification"],
-      founder: FOUNDERS.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.role, email: f.email, sameAs: [f.linkedin] })),
+      founder: FOUNDERS.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.role, ...(f.email ? { email: f.email } : {}), sameAs: [f.linkedin] })),
     },
     {
       "@type": "WebSite",
